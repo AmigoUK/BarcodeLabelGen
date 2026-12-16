@@ -111,6 +111,14 @@ def parse_zpl(zpl: str, dpmm: int = DEFAULT_DPMM) -> dict[str, Any]:
             elif current:
                 raw = "".join(t.render() for t in current) + "^FS"
                 (stage.post_raw if seen_object else stage.pre_raw).append(raw)
+                if any(t.code == "GF" for t in current):
+                    warnings.append(
+                        {
+                            "object_id": "",
+                            "message": "graphic field (^GF) kept as raw ZPL: it prints, "
+                            "but is not shown or editable on the canvas",
+                        }
+                    )
             current = []
             continue
         if tok.code in _LABEL_COMMANDS and not current:

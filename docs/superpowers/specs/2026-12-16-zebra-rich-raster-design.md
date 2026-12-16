@@ -32,5 +32,5 @@ rendered server-side to a 1-bit bitmap at printer density and sent as `^GFA`.
 
 ## My calls (non-goals / trade-offs)
 - Z64 compression (all Link-OS Zebras incl. ZD421).
-- Re-importing an exported `.zpl` brings the block back as a graphic, not text.
+- Re-importing an exported `.zpl` keeps the block as raw ZPL passthrough (prints, not on the canvas) with an import warning.
 - No physical print test here — first real check on the user's ZD421.

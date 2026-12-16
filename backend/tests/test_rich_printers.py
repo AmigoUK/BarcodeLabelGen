@@ -159,3 +159,13 @@ def test_batch_reuses_raster_for_identical_blocks(monkeypatch: Any) -> None:
     out = render_batch_zpl(_canvas(static, varying), rows).decode()
     assert out.count("^GFA,") == 12
     assert calls["n"] == 3  # static once + "milk" once + "eggs" once
+
+
+def test_reimport_keeps_graphic_as_raw_and_warns() -> None:
+    from app.services.zpl import parse_zpl
+
+    out = generate_zpl(_canvas(RICH))
+    parsed = parse_zpl(out)
+    raw = parsed["canvas_data"]["stage"]["zpl"]["pre_raw"]
+    assert any("^GFA," in r for r in raw)
+    assert any("^GF" in w["message"] for w in parsed["warnings"])

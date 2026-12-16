@@ -21,6 +21,15 @@ _Nothing yet._
 ### Changed
 - ZPL no longer warns that formatting is dropped; TSPL still does (Toshiba
   TPCL with raster blocks is next).
+- Connector 0.6.1: copies of a single label are sent once with `^PQ<n>`
+  instead of resending the whole label n times.
+- Importing ZPL with a graphic field (`^GF`) warns that it is kept as raw ZPL
+  (prints, but is not shown on the canvas).
+
+### Fixed
+- Connector 0.6.1 (Windows, local queue): when the spooler rejects the
+  driver's datatype ("The data is invalid."), RAW and XPS_PASS are retried and
+  the error names every attempt.
 
 ## [0.26.0] — 2026-12-16
 
