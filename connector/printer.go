@@ -43,7 +43,7 @@ func printToTCP(p Printer, zpl string, copies int) error {
 	}
 	defer conn.Close()
 	_ = conn.SetWriteDeadline(time.Now().Add(printTimeout))
-	payload := strings.Repeat(ensureTrailingNewline(zpl), copies)
+	payload := copiesPayload(zpl, copies)
 	if _, err := conn.Write([]byte(payload)); err != nil {
 		return fmt.Errorf("printer %s (%s): write: %w", p.Name, addr, err)
 	}

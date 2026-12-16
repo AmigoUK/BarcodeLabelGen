@@ -4,7 +4,6 @@ package main
 
 import (
 	"fmt"
-	"strings"
 	"unicode"
 	"unicode/utf8"
 
@@ -46,9 +45,9 @@ func listSystemPrinters() ([]string, error) {
 	return names, nil
 }
 
-// printLocal spools one RAW document to a local Windows printer. Copies are
-// realized by repeating the payload inside a single document (mirrors the
-// TCP path — RAW has no native copies count).
+// printLocal spools one pass-through document to a local Windows printer.
+// Copies use ^PQ for a single label, otherwise the payload is repeated inside
+// the document (mirrors the TCP path).
 func printLocal(queue, zpl string, copies int) error {
 	if !validQueueName(queue) {
 		return fmt.Errorf("printer %q: invalid queue name", queue)
@@ -61,10 +60,10 @@ func printLocal(queue, zpl string, copies int) error {
 		return fmt.Errorf("printer %s (local queue): %w", queue, err)
 	}
 	defer p.Close()
-	if err := p.StartRawDocument("BarcodeLabelGen label"); err != nil {
+	if _, err := startRawDoc(p, "BarcodeLabelGen label"); err != nil {
 		return fmt.Errorf("printer %s (local queue): %w", queue, err)
 	}
-	payload := strings.Repeat(ensureTrailingNewline(zpl), copies)
+	payload := copiesPayload(zpl, copies)
 	if _, err := p.Write([]byte(payload)); err != nil {
 		// Still tell the spooler we're done — ignore its error here, the
 		// write failure is the one that matters.

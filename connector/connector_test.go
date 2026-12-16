@@ -85,8 +85,9 @@ func TestPrintToTCPSendsCopies(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := <-received
-	if strings.Count(got, "^XA") != 3 {
-		t.Errorf("expected 3 copies, payload: %q", got)
+	// One label is sent once with a ^PQ count (printer reprints from memory).
+	if got != "^XA^FDx^FS^PQ3^XZ\n" {
+		t.Errorf("expected one label with ^PQ3, payload: %q", got)
 	}
 }
 
