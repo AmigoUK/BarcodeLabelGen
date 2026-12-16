@@ -36,7 +36,14 @@ FontT = ImageFont.FreeTypeFont | ImageFont.ImageFont
 # label blocks are well under 1 MP).
 _MAX_FONT_PX = 4000.0
 _MAX_SIDE_PX = 12_000.0
-_MAX_PIXELS = 12_000_000
+_MAX_PIXELS = 4_000_000
+_MAX_FONT_MM = 150.0
+_MAX_TEXT_CHARS = 20_000
+# Glyph ink can rise above the 0.718 ascent line (Ż, Ó, É reach ~0.9) and
+# italics overhang their advance box: pad the bitmap by this × font size.
+_PAD_RATIO = 0.3
+# Widths are measured once at this size and scaled (keeps auto-fit cheap).
+_REF_PX = 64.0
 
 
 class RasterTooLargeError(ValueError):
@@ -58,6 +65,11 @@ def _font(builtin: str, size_px: float) -> FontT:
     return ImageFont.truetype(path, size_px)
 
 
+@lru_cache(maxsize=65_536)
+def _ref_length(builtin: str, text: str) -> float:
+    return float(_font(builtin, _REF_PX).getlength(text))
+
+
 def _positive(value: object) -> float | None:
     return float(value) if isinstance(value, int | float) and value > 0 else None
 
@@ -67,24 +79,28 @@ def rasterize_text(
 ) -> RasterBlock | None:
     """Render a text object to a bitmap at `dpmm`; None when nothing is drawn.
     Raises `RasterTooLargeError` before allocating an oversized bitmap."""
+    if len(str(obj.get("text") or "")) > _MAX_TEXT_CHARS:
+        raise RasterTooLargeError("text block too large to print")
     lines = rich_lines(obj, emphasis)
     if not any(r.text.strip() for ln in lines for r in ln.runs):
         return None
 
     family = obj.get("fontFamily")
 
-    def font_for(bold: bool, italic: bool, size: float) -> FontT:
-        name = builtin_font_name(
+    def name_for(bold: bool, italic: bool) -> str:
+        return builtin_font_name(
             {
                 "fontFamily": family,
                 "fontWeight": "bold" if bold else "normal",
                 "fontStyle": "italic" if italic else "normal",
             }
         )
-        return _font(name, round(size, 3))
+
+    def font_for(bold: bool, italic: bool, size: float) -> FontT:
+        return _font(name_for(bold, italic), round(size, 3))
 
     def measure(text: str, bold: bool, italic: bool, size: float) -> float:
-        return float(font_for(bold, italic, size).getlength(text))
+        return _ref_length(name_for(bold, italic), text) * size / _REF_PX
 
     size_px = float(obj.get("fontSize") or 4) * dpmm
     width_mm = _positive(obj.get("width"))
@@ -99,7 +115,7 @@ def rasterize_text(
         auto_fit = (min(lo, hi), max(lo, hi), 0.5 * _PT_MM * dpmm)
 
     biggest_font = max(size_px, auto_fit[1] if auto_fit else 0.0)
-    if biggest_font > _MAX_FONT_PX or max(width_px or 0.0, height_px or 0.0) > _MAX_SIDE_PX:
+    if biggest_font > min(_MAX_FONT_PX, _MAX_FONT_MM * dpmm) or max(width_px or 0.0, height_px or 0.0) > _MAX_SIDE_PX:
         raise RasterTooLargeError("text block too large to print")
 
     layout = layout_rich(
@@ -112,20 +128,22 @@ def rasterize_text(
         auto_fit=auto_fit,
     )
     widest = max((ln.width for ln in layout.lines), default=0.0)
-    w = math.ceil(max(width_px or 0.0, widest))
-    h = math.ceil(sum(ln.height for ln in layout.lines))
-    if w <= 0 or h <= 0:
+    box_w = math.ceil(max(width_px or 0.0, widest))
+    box_h = math.ceil(sum(ln.height for ln in layout.lines))
+    if box_w <= 0 or box_h <= 0:
         return None
+    pad = math.ceil(max(ln.size for ln in layout.lines) * _PAD_RATIO) + 1
+    w, h = box_w + 2 * pad, box_h + 2 * pad
     if w > _MAX_SIDE_PX or h > _MAX_SIDE_PX or w * h > _MAX_PIXELS:
         raise RasterTooLargeError("text block too large to print")
 
     img = Image.new("L", (w, h), 255)
     draw = ImageDraw.Draw(img)
     for line in layout.lines:
-        baseline = line.top + line.size * _ASCENT_RATIO
+        baseline = pad + line.top + line.size * _ASCENT_RATIO
         for seg in line.segments:
             draw.text(
-                (seg.x, baseline),
+                (pad + seg.x, baseline),
                 seg.text,
                 fill=0,
                 font=font_for(seg.bold, seg.italic, line.size),
@@ -139,14 +157,26 @@ def rasterize_text(
     x0 = float(obj.get("x") or 0) * dpmm
     y0 = float(obj.get("y") or 0) * dpmm
     rotation = float(obj.get("rotation") or 0) % 360
-    if rotation:
-        # Konva rotates clockwise (y down) around the object's (x, y).
+    if not rotation:
+        x0 -= pad
+        y0 -= pad
+    else:
+        # Konva rotates clockwise (y down) around the object's (x, y); the
+        # padded bitmap spans (-pad, -pad) .. (w - pad, h - pad) around it.
         rad = math.radians(rotation)
         cos, sin = math.cos(rad), math.sin(rad)
-        corners = [(0, 0), (w, 0), (0, h), (w, h)]
+        corners = [(-pad, -pad), (w - pad, -pad), (-pad, h - pad), (w - pad, h - pad)]
         xs = [cx * cos - cy * sin for cx, cy in corners]
         ys = [cx * sin + cy * cos for cx, cy in corners]
         img = img.rotate(-rotation, expand=True, fillcolor=255, resample=Image.Resampling.BICUBIC)
         x0 += min(xs)
         y0 += min(ys)
-    return RasterBlock(image=img, x_dots=round(x0), y_dots=round(y0))
+    x_dots, y_dots = round(x0), round(y0)
+    # Off the label's top/left edge: crop like the canvas does, never shift.
+    if x_dots < 0 or y_dots < 0:
+        left, top = max(0, -x_dots), max(0, -y_dots)
+        if left >= img.width or top >= img.height:
+            return None
+        img = img.crop((left, top, img.width, img.height))
+        x_dots, y_dots = max(0, x_dots), max(0, y_dots)
+    return RasterBlock(image=img, x_dots=x_dots, y_dots=y_dots)
