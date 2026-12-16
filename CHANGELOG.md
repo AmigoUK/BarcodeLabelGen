@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.24.0] — 2026-12-16
+
+### Added
+- **Resizable editor right panel.** Drag the handle on the panel's left
+  edge to widen it (288 px up to 720 px, never more than half the window);
+  double-click the handle — or press Home while it is focused — to reset.
+  Arrow keys resize in 16 px steps. The width is remembered per browser
+  and re-clamped when the window shrinks; the canvas re-fits automatically.
+- **Taller text field.** The text object's content field is now 6 rows
+  high (was 3) and can be stretched further vertically — easier editing of
+  long blocks such as ingredient lists.
+- **Rename saved templates.** Click the template name in the editor's
+  toolbar to edit it in place (Enter or clicking away saves, Escape
+  cancels — unsaved canvas changes are not affected). The template
+  settings dialog (⚙ on the templates list) now also has Name and
+  Description fields.
+
 ## [0.23.2] — 2026-07-08
 
 ### Fixed
@@ -540,7 +557,8 @@ _Nothing yet._
   label formats, dataset upload (CSV/XLSX/SQLite) with `{{column}}`
   mail-merge, and PDF single-label + batch generation via ReportLab.
 
-[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.23.2...HEAD
+[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.23.2...v0.24.0
 [0.23.2]: https://github.com/AmigoUK/BarcodeLabelGen/releases/tag/v0.23.2
 [0.23.1]: https://github.com/AmigoUK/BarcodeLabelGen/releases/tag/v0.23.1
 [0.23.0]: https://github.com/AmigoUK/BarcodeLabelGen/releases/tag/v0.23.0
