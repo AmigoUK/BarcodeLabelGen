@@ -96,6 +96,7 @@ func (a *LocalAPI) handleStatus(w http.ResponseWriter, r *http.Request) {
 	payload := map[string]any{
 		"agent":        "blg-connector",
 		"version":      Version,
+		"platform":     platform(),
 		"printers":     names,
 		"last_poll_ok": lastPollOK,
 	}
@@ -110,7 +111,8 @@ func (a *LocalAPI) handlePrinters(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"printers": mergedPrinters(a.cfg, a.local.Snapshot())})
+	printers := withDrivers(mergedPrinters(a.cfg, a.local.Snapshot()), a.local.Drivers())
+	writeJSON(w, http.StatusOK, map[string]any{"printers": printers})
 }
 
 func (a *LocalAPI) handlePrint(w http.ResponseWriter, r *http.Request) {
