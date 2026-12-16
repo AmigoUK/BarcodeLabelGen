@@ -392,6 +392,17 @@ Zamiast pobierać plik `.zpl`, możesz drukować **prosto z edytora** przyciskie
 
 Placeholdery daty są obliczane w momencie druku; placeholdery kolumn zostają w kodzie (druk pojedynczej etykiety, nie serii).
 
+### Język drukarki — ZPL, TPCL, TSPL albo zwykła drukarka
+
+Każda drukarka ma **język**, w którym connector wysyła do niej etykietę. Wybierasz go w oknie **Drukuj** (pole „Język drukarki” pod drukarką) albo przy drukarce w **Urządzeniach** — wybór jest zapamiętywany dla tej nazwy drukarki.
+
+- **ZPL (Zebra)** — drukarki Zebra (sterownik „ZDesigner”).
+- **TPCL (Toshiba)** — drukarki Toshiba TEC, np. B-EX4D2. Cały tekst drukuje się jako obrazek wyglądający dokładnie jak PDF (także pogrubione alergeny), a kody kreskowe, linie i ramki natywnie. Kody QR są drukowane jako obrazek. Obrazy (logo) nie są jeszcze drukowane w TPCL.
+- **TSPL (TSC)** — drukarki TSC. Tekst z formatowaniem drukuje się bez stylów.
+- **Zwykła drukarka (PDF)** — drukarka biurowa / A4. Nie przyjmuje danych etykiety, więc okno druku blokuje wysyłkę: użyj „Pobierz PDF” w pasku edytora i drukuj w skali 100%.
+
+Gdy język nie jest jeszcze wybrany, aplikacja podpowiada go z nazwy drukarki i sterownika (ZDesigner → ZPL, TOSHIBA/TEC → TPCL, TSC → TSPL, inne drukarki na komputerze → zwykła drukarka). Do druku TPCL i TSPL potrzebny jest connector **0.8.0** lub nowszy — starszy trzeba zainstalować ponownie kreatorem w Urządzeniach.
+
 ### Diagnostyka druku — kopiuj log
 
 Gdy wydruk się nie uda, w oknie druku pojawia się przycisk **🩺 Diagnostyka — kopiuj log**. Ten sam przycisk jest przy każdym urządzeniu w **Urządzeniach**. Kliknięcie kopiuje do schowka raport tekstowy, który można wkleić w rozmowie ze wsparciem. Raport zawiera wersję aplikacji i connectora, system komputera, listę drukarek (typ, adres, sterownik Windows), status i komunikat błędu zadania, opis danych (liczba etykiet, grafiki, `^PQ`, kodowanie), sam kod ZPL (z pominiętymi danymi grafik), 10 ostatnich zadań i przeglądarkę. Nie zawiera tokenu urządzenia. Jeśli przeglądarka nie pozwoli skopiować automatycznie (np. strona po zwykłym `http://` w sieci lokalnej), raport pokaże się w polu tekstowym — zaznacz go i skopiuj ręcznie.

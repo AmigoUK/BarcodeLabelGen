@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.29.0] — 2026-12-16
+
+### Added
+- **Printer language per printer** (F42): ZPL (Zebra), TPCL (Toshiba), TSPL (TSC)
+  or regular printer. Chosen in the print dialog or on the Devices page, saved
+  per user and printer name, suggested from the printer / driver name.
+  `GET/PUT /api/printer-settings`; print jobs carry `language`.
+- **Native TPCL for Toshiba TEC (B-EX4D2)**: canvas → TPCL generator. All text
+  is sent as a `{SG}` graphic drawn by the PDF layout engine (looks exactly like
+  the PDF, allergen bolding included); Code 128 / GS1-128 / EAN-13 natively
+  (`{XB}`), lines and boxes natively (`{LC}`), QR codes and filled boxes as
+  graphics. `POST /api/tpcl/generate`.
+- TSPL can now be printed through the queue and the local connector.
+- Connector **0.8.0**: validates and applies copies per language
+  (`^PQ` / `PRINT n` / `{XS;I,n}`); `/status` reports supported languages.
+
+### Changed
+- Raw label data is never sent to a regular printer: the dialog blocks it and
+  the server refuses `language: "system"` jobs (`printer_is_system`).
+- The print dialog tells you to update an older connector before printing
+  TPCL / TSPL.
+
 ## [0.28.1] — 2026-12-16
 
 ### Fixed
@@ -656,7 +678,8 @@ _Nothing yet._
   label formats, dataset upload (CSV/XLSX/SQLite) with `{{column}}`
   mail-merge, and PDF single-label + batch generation via ReportLab.
 
-[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.28.1...HEAD
+[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.28.1...v0.29.0
 [0.28.1]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.26.0...v0.27.0

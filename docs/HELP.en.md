@@ -392,6 +392,17 @@ Instead of downloading a `.zpl` file, you can print **straight from the editor**
 
 Date placeholders are calculated at print time; column placeholders stay in the code (this prints a single label, not a series).
 
+### Printer language — ZPL, TPCL, TSPL or a regular printer
+
+Every printer has a **language** the connector sends labels in. Pick it in the **Print** dialog ("Printer language" under the printer) or next to the printer on the **Devices** page — the choice is remembered for that printer name.
+
+- **ZPL (Zebra)** — Zebra printers ("ZDesigner" driver).
+- **TPCL (Toshiba)** — Toshiba TEC printers, e.g. B-EX4D2. All text prints as an image that looks exactly like the PDF (bold allergens included); barcodes, lines and boxes print natively. QR codes print as an image. Images (logos) aren't printed in TPCL yet.
+- **TSPL (TSC)** — TSC printers. Formatted text prints without styles.
+- **Regular printer (PDF)** — an office / A4 printer. It can't take label data, so the dialog blocks sending: use "Download PDF" in the editor toolbar and print at 100% scale.
+
+Until you pick one, the app suggests the language from the printer and driver name (ZDesigner → ZPL, TOSHIBA/TEC → TPCL, TSC → TSPL, other printers on the computer → regular printer). TPCL and TSPL need connector **0.8.0** or later — reinstall an older one with the wizard on the Devices page.
+
 ### Print diagnostics — copy log
 
 When a print fails, the print dialog shows **🩺 Diagnostics — copy log**; the same button sits next to every device on the **Devices** page. It copies a plain-text report to paste into a support conversation: app and connector versions, the computer's platform, printers (kind, address, Windows driver), the job's status and error, payload facts (labels, graphics, `^PQ`, encoding), the ZPL itself (graphic data elided), the last 10 jobs and the browser. It never contains the device token. If the browser won't copy automatically (e.g. a plain `http://` LAN page), the report appears in a text box — select it and copy by hand.
