@@ -191,6 +191,11 @@ def _resolve_font(obj: dict[str, Any]) -> str:
     """Map the user-facing font family to one of ReportLab's standard PDF
     fonts (no embedding needed). Inter/Arial/Helvetica are visually
     indistinguishable at label sizes; same for Times/Georgia."""
+    return _unicode_font(builtin_font_name(obj))
+
+
+def builtin_font_name(obj: dict[str, Any]) -> str:
+    """The base-14 font name for an object's family / weight / style."""
     family = (obj.get("fontFamily") or "").lower()
     bold = obj.get("fontWeight") == "bold"
     italic = obj.get("fontStyle") == "italic"
@@ -204,7 +209,19 @@ def _resolve_font(obj: dict[str, Any]) -> str:
         base = "Helvetica"
         styles = ("", "-Bold", "-Oblique", "-BoldOblique")
     idx = (1 if bold else 0) + (2 if italic else 0)
-    return _unicode_font(f"{base}{styles[idx]}")
+    return f"{base}{styles[idx]}"
+
+
+def liberation_font_path(builtin: str) -> str | None:
+    """Absolute path of the Liberation TTF standing in for `builtin`, or None
+    when it isn't installed."""
+    import os
+
+    entry = _FONT_FILES.get(builtin)
+    if entry is None:
+        return None
+    path = os.path.join(_LIBERATION_DIR, entry[0])
+    return path if os.path.isfile(path) else None
 
 
 def _wrap_lines(text: str, font: str, font_size_pt: float, max_width_pt: float) -> list[str]:
@@ -395,7 +412,7 @@ _UNDERLINE_OFFSET = 0.12  # × font size below the baseline
 _UNDERLINE_THICKNESS = 0.06  # × font size
 
 
-def _rich_lines(obj: dict[str, Any], emphasis: re.Pattern[str] | None) -> list[Line]:
+def rich_lines(obj: dict[str, Any], emphasis: re.Pattern[str] | None) -> list[Line]:
     """Parsed lines for a rich / boldAllergens object. Plain objects' text is
     escaped first so it is never read as markup. Object-level bold/italic
     become the base style of every run."""
@@ -425,7 +442,7 @@ def _draw_rich_text(
     warnings: list[dict[str, Any]] | None = None,
     emphasis: re.Pattern[str] | None = None,
 ) -> None:
-    lines = _rich_lines(obj, emphasis)
+    lines = rich_lines(obj, emphasis)
     if not any(ln.runs for ln in lines):
         return
 
