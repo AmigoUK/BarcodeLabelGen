@@ -51,6 +51,7 @@ export function AppLayout({ children }: Props) {
                 {t("nav.admin")}
               </div>
               {navItem("/admin/users", t("nav.users"))}
+              {navItem("/admin/allergens", t("nav.allergens"))}
             </>
           )}
         </nav>

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
 
 export type EmphasisTerm = { id: number; label: string; forms: string[]; is_allergen: boolean };
@@ -17,4 +17,29 @@ export function useEmphasisTerms() {
 export function useEmphasisForms(): string[] {
   const { data } = useEmphasisTerms();
   return data ? data.flatMap((t) => t.forms) : [];
+}
+
+export type EmphasisTermInput = Pick<EmphasisTerm, "label" | "forms" | "is_allergen">;
+
+export function useReplaceEmphasisTerms() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (terms: EmphasisTermInput[]) =>
+      api<{ terms: EmphasisTerm[] }>("/api/admin/emphasis-terms", {
+        method: "PUT",
+        body: JSON.stringify({ terms }),
+      }).then((r) => r.terms),
+    onSuccess: (terms) => qc.setQueryData(EMPHASIS_TERMS_KEY, terms),
+  });
+}
+
+export function useRestoreEmphasisDefaults() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      api<{ terms: EmphasisTerm[] }>("/api/admin/emphasis-terms/restore-defaults", {
+        method: "POST",
+      }).then((r) => r.terms),
+    onSuccess: (terms) => qc.setQueryData(EMPHASIS_TERMS_KEY, terms),
+  });
 }

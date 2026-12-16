@@ -9,6 +9,7 @@ import { HistoryPage } from "./pages/HistoryPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { LoginPage } from "./pages/LoginPage";
 import { TemplatesPage } from "./pages/TemplatesPage";
+import { AllergensPage } from "./pages/admin/AllergensPage";
 import { UsersPage } from "./pages/admin/UsersPage";
 
 // The editor pulls in Konva (~400 KB), so it's loaded on demand only when
@@ -117,6 +118,16 @@ export function App() {
             <ProtectedRoute adminOnly>
               <AppLayout>
                 <UsersPage />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/allergens"
+          element={
+            <ProtectedRoute adminOnly>
+              <AppLayout>
+                <AllergensPage />
               </AppLayout>
             </ProtectedRoute>
           }

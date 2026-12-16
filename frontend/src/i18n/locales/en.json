@@ -102,7 +102,8 @@
     "admin": "Administration",
     "users": "Users",
     "devices": "Devices",
-    "library": "Library"
+    "library": "Library",
+    "allergens": "Allergens"
   },
   "help": {
     "title": "Help",
@@ -347,6 +348,22 @@
         "cannotDisableSelf": "You can't disable your own account",
         "userNotFound": "User not found"
       }
+    },
+    "allergens": {
+      "title": "Allergens and emphasised words",
+      "intro": "Words on this list are bolded in text blocks with “Bold allergens” switched on — dataset values too. Matching ignores case and only matches whole words (e.g. “egg” not inside “nutmeg”). The group name is always one of its forms.",
+      "groupAllergens": "Allergens",
+      "groupOther": "Other emphasised words",
+      "label": "Group name",
+      "isAllergen": "Allergen",
+      "addForm": "add form…",
+      "addFormFor": "Add a form to {{label}}",
+      "removeForm": "Remove form {{form}}",
+      "deleteRow": "Delete group {{label}}",
+      "addRow": "Add group",
+      "restore": "Restore UK defaults",
+      "confirmRestore": "Replace the whole list with the UK default list? Your changes will be lost.",
+      "saveFailed": "Could not save the list"
     }
   },
   "devices": {

@@ -102,7 +102,8 @@
     "admin": "Administracja",
     "users": "Użytkownicy",
     "devices": "Urządzenia",
-    "library": "Biblioteka"
+    "library": "Biblioteka",
+    "allergens": "Alergeny"
   },
   "help": {
     "title": "Pomoc",
@@ -347,6 +348,22 @@
         "cannotDisableSelf": "Nie możesz dezaktywować własnego konta",
         "userNotFound": "Nie znaleziono użytkownika"
       }
+    },
+    "allergens": {
+      "title": "Alergeny i wyróżniane słowa",
+      "intro": "Słowa z tej listy są pogrubiane w blokach tekstu z włączoną opcją „Pogrubiaj alergeny” — także w danych z datasetu. Wielkość liter nie ma znaczenia; dopasowywane są całe słowa (np. „egg” nie w „nutmeg”). Nazwa grupy jest zawsze jedną z form.",
+      "groupAllergens": "Alergeny",
+      "groupOther": "Inne wyróżniane słowa",
+      "label": "Nazwa grupy",
+      "isAllergen": "Alergen",
+      "addForm": "dodaj formę…",
+      "addFormFor": "Dodaj formę do {{label}}",
+      "removeForm": "Usuń formę {{form}}",
+      "deleteRow": "Usuń grupę {{label}}",
+      "addRow": "Dodaj grupę",
+      "restore": "Przywróć domyślne (UK)",
+      "confirmRestore": "Zastąpić całą listę domyślną listą UK? Twoje zmiany zostaną utracone.",
+      "saveFailed": "Nie udało się zapisać listy"
     }
   },
   "devices": {
