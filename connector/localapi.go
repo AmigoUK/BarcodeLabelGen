@@ -97,6 +97,7 @@ func (a *LocalAPI) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"agent":        "blg-connector",
 		"version":      Version,
 		"platform":     platform(),
+		"languages":    SupportedLanguages,
 		"printers":     names,
 		"last_poll_ok": lastPollOK,
 	}
@@ -128,17 +129,22 @@ func (a *LocalAPI) handlePrint(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Printer string `json:"printer"`
-		Zpl     string `json:"zpl"`
-		Copies  int    `json:"copies"`
+		Printer  string `json:"printer"`
+		Zpl      string `json:"zpl"`
+		Copies   int    `json:"copies"`
+		Language string `json:"language"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad_json"})
 		return
 	}
-	if ok, reason := looksLikeZPL([]byte(req.Zpl)); !ok {
+	if ok, reason := validatePayload(req.Language, []byte(req.Zpl)); !ok {
+		code := "invalid_payload"
+		if normLang(req.Language) == LangZPL {
+			code = "invalid_zpl"
+		}
 		writeJSON(w, http.StatusUnprocessableEntity,
-			map[string]any{"error": "invalid_zpl", "detail": reason})
+			map[string]any{"error": code, "detail": reason})
 		return
 	}
 	if req.Copies < 1 {
@@ -153,7 +159,7 @@ func (a *LocalAPI) handlePrint(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusNotFound, map[string]any{"error": "printer_not_found"})
 		return
 	}
-	if err := Print(printer, req.Zpl, req.Copies); err != nil {
+	if err := PrintLang(printer, req.Language, req.Zpl, req.Copies); err != nil {
 		log.Printf("local print failed: %v", err)
 		writeJSON(w, http.StatusBadGateway, map[string]any{"error": "print_failed", "detail": err.Error()})
 		return

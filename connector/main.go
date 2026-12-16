@@ -110,7 +110,12 @@ func main() {
 				_ = client.ReportStatus(job.ID, "error", fmt.Sprintf("printer %q not available on this device", job.Printer))
 				continue
 			}
-			if err := Print(printer, job.Zpl, job.Copies); err != nil {
+			if ok, reason := validatePayload(job.Language, []byte(job.Zpl)); !ok {
+				log.Printf("job %d: rejected: %s", job.ID, reason)
+				_ = client.ReportStatus(job.ID, "error", reason)
+				continue
+			}
+			if err := PrintLang(printer, job.Language, job.Zpl, job.Copies); err != nil {
 				log.Printf("job %d: print failed: %v", job.ID, err)
 				_ = client.ReportStatus(job.ID, "error", err.Error())
 				continue

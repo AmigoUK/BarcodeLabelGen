@@ -26,6 +26,8 @@ type Job struct {
 	Printer string `json:"printer"`
 	Copies  int    `json:"copies"`
 	Zpl     string `json:"zpl"`
+	// Language of Zpl (F42); empty from servers older than 0.29.
+	Language string `json:"language,omitempty"`
 }
 
 func (c *Client) do(method, path string, body any, out any) error {
