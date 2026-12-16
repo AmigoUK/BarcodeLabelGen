@@ -2,6 +2,7 @@ from app.models.asset import Asset
 from app.models.capture import Capture
 from app.models.dataset import DataSet
 from app.models.device import Device
+from app.models.emphasis_term import EmphasisTerm
 from app.models.folder import Folder
 from app.models.generated_file import GeneratedFile
 from app.models.label_format import FormatKind, LabelFormat
@@ -15,6 +16,7 @@ __all__ = [
     "Capture",
     "DataSet",
     "Device",
+    "EmphasisTerm",
     "Folder",
     "FormatKind",
     "GeneratedFile",

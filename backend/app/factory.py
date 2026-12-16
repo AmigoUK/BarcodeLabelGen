@@ -21,6 +21,7 @@ from app.routes.barcodes import barcodes_bp
 from app.routes.captures import captures_bp
 from app.routes.datasets import datasets_bp
 from app.routes.devices import devices_bp
+from app.routes.emphasis_terms import emphasis_terms_bp
 from app.routes.folders import folders_bp
 from app.routes.generate import generate_bp, jobs_bp
 from app.routes.health import health_bp
@@ -107,6 +108,7 @@ def create_app(
     app.register_blueprint(folders_bp, url_prefix="/api")
     app.register_blueprint(library_bp, url_prefix="/api")
     app.register_blueprint(history_bp, url_prefix="/api")
+    app.register_blueprint(emphasis_terms_bp, url_prefix="/api")
 
     # CLI
     register_cli(app)
