@@ -1,8 +1,11 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import pkg from "./package.json";
 
 export default defineConfig({
   plugins: [react()],
+  // Footer shows the app version; single source of truth is package.json.
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   server: {
     host: "0.0.0.0",
     port: 5173,

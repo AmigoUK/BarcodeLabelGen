@@ -4,6 +4,8 @@
  * request — as a slim strip at the bottom of the editor workspace too.
  */
 
+import { APP_VERSION, releaseUrl } from "../lib/appVersion";
+
 const REPO_URL = "https://github.com/AmigoUK/BarcodeLabelGen";
 
 export function AppFooter() {
@@ -26,6 +28,15 @@ export function AppFooter() {
       <span className="mx-2 text-slate-700">·</span>
       <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-slate-300">
         GitHub
+      </a>
+      <span className="mx-2 text-slate-700">·</span>
+      <a
+        href={releaseUrl(APP_VERSION)}
+        target="_blank"
+        rel="noreferrer"
+        className="hover:text-slate-300"
+      >
+        v{APP_VERSION}
       </a>
     </footer>
   );
