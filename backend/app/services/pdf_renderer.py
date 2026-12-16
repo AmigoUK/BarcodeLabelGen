@@ -194,15 +194,36 @@ def _resolve_font(obj: dict[str, Any]) -> str:
     return _unicode_font(builtin_font_name(obj))
 
 
+_SERIF_NAMES = ("times", "georgia", "garamond", "cambria", "book antiqua", "palatino")
+_MONO_NAMES = ("courier", "consolas", "menlo", "monaco")
+
+
+def _font_class(css_family: str | None) -> str:
+    """ "sans" | "serif" | "mono" for a CSS font-family stack.
+
+    The first family in the stack decides; generic names are matched
+    whole, so "sans-serif" never counts as "serif"."""
+    for raw in (css_family or "").split(","):
+        name = raw.strip().strip("'\"").lower()
+        if not name:
+            continue
+        if name == "monospace" or any(m in name for m in _MONO_NAMES):
+            return "mono"
+        if name == "serif" or any(m in name for m in _SERIF_NAMES):
+            return "serif"
+        return "sans"
+    return "sans"
+
+
 def builtin_font_name(obj: dict[str, Any]) -> str:
     """The base-14 font name for an object's family / weight / style."""
-    family = (obj.get("fontFamily") or "").lower()
+    family = _font_class(obj.get("fontFamily"))
     bold = obj.get("fontWeight") == "bold"
     italic = obj.get("fontStyle") == "italic"
-    if "courier" in family:
+    if family == "mono":
         base = "Courier"
         styles = ("", "-Bold", "-Oblique", "-BoldOblique")
-    elif "times" in family or "georgia" in family or "serif" in family:
+    elif family == "serif":
         base = "Times"
         styles = ("-Roman", "-Bold", "-Italic", "-BoldItalic")
     else:

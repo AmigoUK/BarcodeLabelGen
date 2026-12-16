@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.28.1] — 2026-12-16
+
+### Fixed
+- PDF (and the image Zebra gets for formatted text) printed sans-serif text in
+  **Times**: every sans family in the editor ends in `sans-serif`, which matched
+  the `serif` check. The first family in the stack now decides, and generic
+  names are matched whole (`sans-serif` → Helvetica/Liberation Sans,
+  `monospace` → Courier).
+
 ## [0.28.0] — 2026-12-16
 
 ### Added
@@ -647,7 +656,8 @@ _Nothing yet._
   label formats, dataset upload (CSV/XLSX/SQLite) with `{{column}}`
   mail-merge, and PDF single-label + batch generation via ReportLab.
 
-[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.28.1...HEAD
+[0.28.1]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.25.0...v0.26.0
