@@ -270,6 +270,9 @@ def _emit_table(obj: dict[str, Any], ctx: _Ctx) -> list[str]:
 def _emit_barcode(obj: dict[str, Any], ctx: _Ctx) -> list[str]:
     bc = obj.get("barcodeType")
     data = str(obj.get("data") or "")
+    if bc == "qr":
+        # Drawn as a graphic: any characters are fine.
+        return _emit_qr(obj, data, ctx) if data else []
     if _FRAME_CHARS.search(data):
         ctx.warn(obj, "barcode not printed: its data contains | { or } (not allowed in TPCL)")
         return []
@@ -278,8 +281,6 @@ def _emit_barcode(obj: dict[str, Any], ctx: _Ctx) -> list[str]:
         data = "".join(c for c in data if c.isdigit())[:12]
     if not data:
         return []
-    if bc == "qr":
-        return _emit_qr(obj, data, ctx)
     code = _LINEAR.get(bc) if isinstance(bc, str) else None
     if code is None:
         code = "9"

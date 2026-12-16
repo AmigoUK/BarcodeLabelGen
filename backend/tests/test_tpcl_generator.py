@@ -280,3 +280,20 @@ def test_text_heavy_300dpi_label_is_not_cut() -> None:
     assert not warnings
     assert out.count("{SG;") == 15
     assert len(out.encode()) < 1024 * 1024 - 4096
+
+
+def test_qr_data_may_contain_frame_characters() -> None:
+    bc = {
+        "id": "q",
+        "type": "barcode",
+        "barcodeType": "qr",
+        "x": 0,
+        "y": 0,
+        "width": 20,
+        "height": 20,
+        "data": '{"sku":"A|1"}',
+    }
+    warnings: list[dict[str, Any]] = []
+    out = generate_tpcl(_canvas(bc), dpmm=8, warnings=warnings)
+    assert "{SG;" in out
+    assert not warnings
