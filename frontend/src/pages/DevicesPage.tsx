@@ -16,14 +16,8 @@ import { useCreateTemplate, useLabelFormats } from "../hooks/useTemplates";
 import { useParseZpl } from "../hooks/useZpl";
 import { ApiError } from "../lib/api";
 import type { Capture, Device } from "../lib/types";
+import { CURRENT_CONNECTOR_VERSION, connectorState } from "../lib/connectorVersion";
 import { ConnectPrinterWizard } from "./ConnectPrinterWizard";
-
-const ONLINE_WINDOW_MS = 60_000;
-
-function isOnline(device: Device): boolean {
-  if (!device.last_seen_at) return false;
-  return Date.now() - new Date(device.last_seen_at).getTime() < ONLINE_WINDOW_MS;
-}
 
 function formatDate(iso: string | null, neverLabel: string): string {
   if (!iso) return neverLabel;
@@ -80,17 +74,7 @@ export function DevicesPage() {
                 <tr key={d.id}>
                   <td className="px-4 py-3 font-medium">{d.name}</td>
                   <td className="px-4 py-3">
-                    {isOnline(d) ? (
-                      <span className="inline-flex items-center gap-1.5 text-emerald-400">
-                        <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                        {t("devices.online")}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 text-slate-500">
-                        <span className="h-2 w-2 rounded-full bg-slate-600" />
-                        {t("devices.offline")}
-                      </span>
-                    )}
+                    <DeviceStatus device={d} />
                   </td>
                   <td className="px-4 py-3 text-xs text-slate-300">
                     {d.printers.length === 0
@@ -108,6 +92,14 @@ export function DevicesPage() {
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-400">
                     {d.agent_version ?? "—"}
+                    {connectorState(d, CURRENT_CONNECTOR_VERSION).outdated && (
+                      <span
+                        className="ml-2 rounded bg-amber-950 px-1.5 py-0.5 font-sans text-[11px] text-amber-300"
+                        title={t("devices.outdatedHint", { current: CURRENT_CONNECTOR_VERSION })}
+                      >
+                        {t("devices.outdated")}
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Button
@@ -133,6 +125,41 @@ export function DevicesPage() {
 
       <CapturesInbox devices={devices ?? []} />
     </div>
+  );
+}
+
+function DeviceStatus({ device }: { device: Device }) {
+  const { t } = useTranslation();
+  const { seen } = connectorState(device, CURRENT_CONNECTOR_VERSION);
+  if (seen === "online") {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-emerald-400">
+        <span className="h-2 w-2 rounded-full bg-emerald-400" />
+        {t("devices.online")}
+      </span>
+    );
+  }
+  if (seen === "offline") {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-slate-500">
+        <span className="h-2 w-2 rounded-full bg-slate-600" />
+        {t("devices.offline")}
+      </span>
+    );
+  }
+  return (
+    <details className="max-w-sm">
+      <summary className="inline-flex cursor-pointer items-center gap-1.5 text-amber-300">
+        <span className="h-2 w-2 rounded-full bg-amber-400" />
+        {t("devices.neverConnected")}
+        <span className="text-xs text-slate-500 underline">{t("devices.whatToCheck")}</span>
+      </summary>
+      <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-slate-400">
+        <li>{t("devices.check1")}</li>
+        <li>{t("devices.check2", { server: window.location.origin })}</li>
+        <li>{t("devices.check3")}</li>
+      </ol>
+    </details>
   );
 }
 

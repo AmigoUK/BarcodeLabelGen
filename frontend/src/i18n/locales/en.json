@@ -391,7 +391,14 @@
     "localPrinter": "local",
     "errors": {
       "nameTaken": "You already have a device with this name."
-    }
+    },
+    "neverConnected": "Never connected",
+    "whatToCheck": "what to check?",
+    "check1": "Is the connector running on that computer? The installer from the “Connect printer” wizard starts it and adds autostart; a copy started by hand in a terminal runs only until the window is closed.",
+    "check2": "Can that computer reach the server at {{server}}? Open this address in a browser on that computer.",
+    "check3": "Does config.yaml hold this device's token? The token is shown only once — if in doubt, delete the device and connect the computer again with the wizard.",
+    "outdated": "outdated",
+    "outdatedHint": "Current connector version: {{current}}. To update, run the “Connect printer” wizard on that computer (it creates a new device — you can delete the old one afterwards)."
   },
   "wizard": {
     "connectButton": "Connect a printer",

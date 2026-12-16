@@ -22,7 +22,8 @@ services:
     container_name: blg-nginx
     restart: unless-stopped
     ports:
-      - "127.0.0.1:18003:80"
+      # Override in .env, e.g. BLG_HTTP_PORT=127.0.0.1:8003 behind a host nginx.
+      - "${BLG_HTTP_PORT:-127.0.0.1:18003}:80"
     depends_on:
       web:
         condition: service_started

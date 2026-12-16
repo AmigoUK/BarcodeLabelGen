@@ -17,6 +17,8 @@ COPY frontend/vite.config.ts frontend/tailwind.config.js frontend/postcss.config
 COPY frontend/index.html ./
 COPY frontend/src ./src
 COPY docs /app/docs
+# connectorVersion.ts reads the shipped connector version at build time.
+COPY connector/version.go /app/connector/version.go
 
 RUN npm run build
 

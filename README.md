@@ -159,7 +159,7 @@ open http://127.0.0.1:18003
 
 ### Behind Tailscale (recommended for production)
 
-The service binds to `127.0.0.1:18003` only — to expose it to your tailnet (and get a free `*.ts.net` HTTPS cert):
+The service binds to `127.0.0.1:18003` by default (override with `BLG_HTTP_PORT` in `.env`, e.g. `127.0.0.1:8003` behind a host nginx) — to expose it to your tailnet (and get a free `*.ts.net` HTTPS cert):
 
 ```bash
 tailscale serve --bg --https=18003 http://127.0.0.1:18003

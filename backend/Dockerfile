@@ -37,7 +37,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Non-root user
-RUN groupadd -r app && useradd -r -g app -u 1000 app \
+# -m: gunicorn 26 creates its control socket under $HOME; without a home
+# dir every start logged "Control server error: Permission denied".
+RUN groupadd -r app && useradd -r -m -d /home/app -g app -u 1000 app \
     && mkdir -p /app/uploads /app/pdfs /app/assets \
     && chown -R app:app /app
 

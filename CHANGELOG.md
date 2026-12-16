@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.26.0] — 2026-12-16
+
+### Added
+- **Devices: "Never connected" state** for devices that have never sent a
+  heartbeat, with a "what to check?" list (connector running / autostart,
+  server reachable from that computer, token in config.yaml).
+- **Devices: "outdated" badge** when a device's agent version is lower than
+  the connector shipped with this release (read from
+  `connector/version.go` at build time), with how to update.
+
+### Changed
+- `compose.yml`: the published address/port comes from `BLG_HTTP_PORT`
+  (default `127.0.0.1:18003`), so hosts behind their own nginx set e.g.
+  `BLG_HTTP_PORT=127.0.0.1:8003` in `.env` instead of editing compose.yml.
+
+### Fixed
+- `blg-web` logged `Control server error: Permission denied: '/home/app'`
+  on every start: the `app` user now has a home directory, so gunicorn's
+  control socket starts normally.
+
 ## [0.25.0] — 2026-12-16
 
 ### Added
@@ -588,7 +608,8 @@ _Nothing yet._
   label formats, dataset upload (CSV/XLSX/SQLite) with `{{column}}`
   mail-merge, and PDF single-label + batch generation via ReportLab.
 
-[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.23.2...v0.24.0
 [0.23.2]: https://github.com/AmigoUK/BarcodeLabelGen/releases/tag/v0.23.2

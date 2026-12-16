@@ -391,7 +391,14 @@
     "localPrinter": "lokalna",
     "errors": {
       "nameTaken": "Masz już urządzenie o tej nazwie."
-    }
+    },
+    "neverConnected": "Nigdy nie połączono",
+    "whatToCheck": "co sprawdzić?",
+    "check1": "Czy connector działa na tym komputerze? Instalator z kreatora „Podłącz drukarkę” uruchamia go sam i dodaje autostart; program uruchomiony ręcznie w terminalu działa tylko do zamknięcia okna.",
+    "check2": "Czy ten komputer widzi serwer {{server}}? Otwórz ten adres w przeglądarce na tym komputerze.",
+    "check3": "Czy config.yaml zawiera token tego urządzenia? Token jest pokazywany tylko raz — w razie wątpliwości usuń urządzenie i podłącz komputer ponownie kreatorem.",
+    "outdated": "nieaktualny",
+    "outdatedHint": "Aktualna wersja connectora: {{current}}. Aby zaktualizować, uruchom kreator „Podłącz drukarkę” na tym komputerze (utworzy nowe urządzenie — stare możesz potem usunąć)."
   },
   "wizard": {
     "connectButton": "Podłącz drukarkę",
