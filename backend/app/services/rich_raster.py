@@ -115,7 +115,10 @@ def rasterize_text(
         auto_fit = (min(lo, hi), max(lo, hi), 0.5 * _PT_MM * dpmm)
 
     biggest_font = max(size_px, auto_fit[1] if auto_fit else 0.0)
-    if biggest_font > min(_MAX_FONT_PX, _MAX_FONT_MM * dpmm) or max(width_px or 0.0, height_px or 0.0) > _MAX_SIDE_PX:
+    if (
+        biggest_font > min(_MAX_FONT_PX, _MAX_FONT_MM * dpmm)
+        or max(width_px or 0.0, height_px or 0.0) > _MAX_SIDE_PX
+    ):
         raise RasterTooLargeError("text block too large to print")
 
     layout = layout_rich(

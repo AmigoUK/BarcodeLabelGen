@@ -40,7 +40,10 @@ def _ink(cmd: str) -> int:
 def test_zpl_rich_block_is_a_graphic_without_warning() -> None:
     warnings: list[dict[str, Any]] = []
     out = generate_zpl(_canvas(RICH), warnings=warnings)
-    assert "^FO16,16^GFA," in out
+    import re
+
+    fo = re.search(r"\^FO(\d+),(\d+)\^GFA,", out)
+    assert fo is not None and int(fo[1]) < 16 and int(fo[2]) < 16  # origin minus margin
     assert "^FD" not in out and "<b>" not in out and "Bread" not in out
     assert warnings == []
 
@@ -104,3 +107,23 @@ def test_zpl_oversized_rich_block_is_skipped_with_warning() -> None:
     out = generate_zpl(_canvas({**RICH, "fontSize": 100_000}), warnings=warnings)
     assert "^GF" not in out
     assert any(w["object_id"] == "r1" and "too large" in w["message"] for w in warnings)
+
+
+def test_imported_hex_escaped_text_is_decoded_before_raster() -> None:
+    from app.services.zpl.generator import decode_field_hex
+
+    assert decode_field_hex("Sk_C5_82adniki", "_", ci=28, rich=False) == "Składniki"
+    assert decode_field_hex("a_3Cb", "_", ci=28, rich=True) == "a&lt;b"
+    assert decode_field_hex("x#41y", "#", ci=28, rich=False) == "xAy"
+    assert decode_field_hex("_ZZ_4", "_", ci=28, rich=False) == "_ZZ_4"
+    imported = {
+        **PLAIN,
+        "id": "h1",
+        "text": "Sk_C5_82adniki",
+        "boldAllergens": True,
+        "zpl": {"hexEscape": "_"},
+    }
+    decoded = {**PLAIN, "id": "h2", "text": "Składniki", "boldAllergens": True}
+    out_a = generate_zpl(_canvas(imported))
+    out_b = generate_zpl(_canvas(decoded))
+    assert _gfa(out_a) == _gfa(out_b)

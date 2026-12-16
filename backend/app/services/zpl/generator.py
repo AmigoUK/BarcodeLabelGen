@@ -16,6 +16,7 @@ import re
 from typing import Any
 
 from app.services.rich_raster import RasterTooLargeError, rasterize_text
+from app.services.rich_text import escape_text
 from app.services.zpl.fonts import family_to_zpl_font
 from app.services.zpl.graphic import encode_gfa
 from app.services.zpl.units import (
@@ -68,7 +69,7 @@ def generate_zpl(
     for obj in canvas_data.get("objects") or []:
         if obj.get("printable") is False:
             continue
-        field = _emit_object(obj, dpmm, warnings, emphasis)
+        field = _emit_object(obj, dpmm, warnings, emphasis, ci=int(stage_zpl.get("ci", 28)))
         if field:
             out.append(field)
 
@@ -91,10 +92,18 @@ def _emit_object(
     dpmm: int,
     warnings: list[dict[str, Any]] | None,
     emphasis: re.Pattern[str] | None = None,
+    *,
+    ci: int = 28,
 ) -> str:
     kind = obj.get("type")
     if kind == "text":
         if obj.get("rich") or obj.get("boldAllergens"):
+            esc = (obj.get("zpl") or {}).get("hexEscape")
+            if esc:
+                text = decode_field_hex(
+                    str(obj.get("text") or ""), str(esc), ci=ci, rich=bool(obj.get("rich"))
+                )
+                obj = {**obj, "text": text}
             return _emit_raster_text(obj, dpmm, emphasis, warnings)
         return _emit_text(obj, dpmm)
     if kind == "barcode":
@@ -122,6 +131,23 @@ def _fo(obj: dict[str, Any], dpmm: int, zpl_hint: dict[str, Any]) -> str:
     y = mm_to_dots(obj.get("y") or 0, dpmm)
     z = zpl_hint.get("foZ")
     return f"^FO{x},{y},{int(z)}" if z is not None else f"^FO{x},{y}"
+
+
+def decode_field_hex(text: str, esc: str, *, ci: int, rich: bool) -> str:
+    """Resolve imported `^FH` escapes (`_C5_82` → "ł") the printer would have
+    decoded, so a block that becomes raster prints the same characters. Runs
+    of escapes decode together (multi-byte UTF-8 under `^CI28`); in rich
+    markup the decoded characters are entity-escaped."""
+    char = (esc or "_")[0]
+    pattern = re.compile(f"(?:{re.escape(char)}[0-9A-Fa-f]{{2}})+")
+    encoding = "utf-8" if ci == 28 else "cp1252"
+
+    def repl(m: re.Match[str]) -> str:
+        raw = bytes(int(m[0][i + 1 : i + 3], 16) for i in range(0, len(m[0]), 3))
+        decoded = raw.decode(encoding, errors="replace")
+        return escape_text(decoded) if rich else decoded
+
+    return pattern.sub(repl, text)
 
 
 def _emit_raster_text(
