@@ -41,6 +41,10 @@ export type TextObject = EditorObjectBase & {
   autoFit?: boolean; // shrink fontSize to fit, between min/max
   minFontSize?: number; // mm
   maxFontSize?: number; // mm
+  /** `text` is rich markup (<b> <i> <u>, line <h>) — see lib/richText.ts. */
+  rich?: boolean;
+  /** Bold every company emphasis term (allergens) at render time. */
+  boldAllergens?: boolean;
 };
 
 export type RectObject = EditorObjectBase & {

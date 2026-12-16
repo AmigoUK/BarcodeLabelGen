@@ -1,3 +1,4 @@
+import { stripToPlain } from "../lib/richText";
 import type { EditorObject } from "./types";
 
 /**
@@ -52,7 +53,7 @@ export function getBoundsMm(obj: EditorObject): BoundsMm {
       // Single-line: approximate. A character of width ~0.55 of the
       // font size is a reasonable Helvetica/Inter mean (narrow "i" to
       // wide "M" average around there).
-      const lines = obj.text.split("\n");
+      const lines = (obj.rich ? stripToPlain(obj.text) : obj.text).split("\n");
       const longest = lines.reduce((acc, l) => (l.length > acc ? l.length : acc), 1);
       const w = obj.width ?? Math.max(1, obj.fontSize * 0.55 * longest);
       const h = obj.fontSize * 1.2 * lines.length;

@@ -6,6 +6,8 @@ import { TableObject } from "./objects/TableObject";
 import { ImageObject } from "./objects/ImageObject";
 import { LineObject } from "./objects/LineObject";
 import { RectObject } from "./objects/RectObject";
+import { useEmphasisForms } from "../hooks/useEmphasisTerms";
+import { RichTextObject } from "./objects/RichTextObject";
 import { TextObject } from "./objects/TextObject";
 import { newObjectId, useEditorStore } from "./store";
 import type { EditorObject } from "./types";
@@ -37,6 +39,7 @@ export function Canvas() {
   const toggleSelect = useEditorStore((s) => s.toggleSelect);
   const clearSelection = useEditorStore((s) => s.clearSelection);
   const updateObject = useEditorStore((s) => s.updateObject);
+  const emphasisForms = useEmphasisForms();
   const addObjects = useEditorStore((s) => s.addObjects);
   const selectMany = useEditorStore((s) => s.selectMany);
 
@@ -229,6 +232,21 @@ export function Canvas() {
                 patch: { x: number; y: number },
                 e: Konva.KonvaEventObject<DragEvent>,
               ) => handleDragEnd(o, patch, e);
+              if (o.type === "text" && (o.rich || o.boldAllergens)) {
+                return (
+                  <RichTextObject
+                    key={o.id}
+                    object={o}
+                    scale={scale}
+                    draggable={!o.locked}
+                    emphasisForms={emphasisForms}
+                    onSelect={(e) => onObjectSelect(o.id, e)}
+                    onChange={(patch) => updateObject(o.id, patch)}
+                    onDragStart={onDragStart}
+                    onDragMoved={onDragMoved}
+                  />
+                );
+              }
               if (o.type === "text") {
                 return (
                   <TextObject
