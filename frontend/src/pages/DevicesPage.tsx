@@ -17,8 +17,10 @@ import { useCreateDevice, useDeleteDevice, useDevices } from "../hooks/useDevice
 import { useCreateTemplate, useLabelFormats } from "../hooks/useTemplates";
 import { useParseZpl } from "../hooks/useZpl";
 import { ApiError } from "../lib/api";
-import type { Capture, Device } from "../lib/types";
+import type { Capture, Device, DevicePrinter } from "../lib/types";
 import { CURRENT_CONNECTOR_VERSION, connectorState } from "../lib/connectorVersion";
+import { usePrinterSettings, useSavePrinterLanguage } from "../hooks/usePrinterSettings";
+import { PRINTER_LANGUAGES, resolveLanguage, type PrinterLanguage } from "../lib/printerLanguage";
 import { ConnectPrinterWizard } from "./ConnectPrinterWizard";
 
 function formatDate(iso: string | null, neverLabel: string): string {
@@ -79,15 +81,22 @@ export function DevicesPage() {
                     <DeviceStatus device={d} />
                   </td>
                   <td className="px-4 py-3 text-xs text-slate-300">
-                    {d.printers.length === 0
-                      ? "—"
-                      : d.printers
-                          .map((p) =>
-                            p.kind === "local"
-                              ? `${p.name} (${t("devices.localPrinter")})`
-                              : p.name,
-                          )
-                          .join(", ")}
+                    {d.printers.length === 0 ? (
+                      "—"
+                    ) : (
+                      <ul className="space-y-1">
+                        {d.printers.map((p) => (
+                          <li key={p.name} className="flex flex-wrap items-center gap-2">
+                            <span>
+                              {p.kind === "local"
+                                ? `${p.name} (${t("devices.localPrinter")})`
+                                : p.name}
+                            </span>
+                            <PrinterLanguageSelect printer={p} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-xs text-slate-400">
                     {formatDate(d.last_seen_at, t("devices.neverSeen"))}
@@ -386,5 +395,30 @@ function CreateDeviceModal({ open, onClose }: { open: boolean; onClose: () => vo
         )}
       </div>
     </Modal>
+  );
+}
+
+/** F42: language of one printer (saved per user, suggested from its name). */
+function PrinterLanguageSelect({ printer }: { printer: DevicePrinter }) {
+  const { t } = useTranslation();
+  const settings = usePrinterSettings();
+  const save = useSavePrinterLanguage();
+  const value = resolveLanguage(settings.data, printer);
+  return (
+    <select
+      aria-label={t("print.languageFor", { printer: printer.name })}
+      className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[11px] text-slate-200"
+      value={value}
+      disabled={save.isPending}
+      onChange={(e) =>
+        save.mutate({ printer_name: printer.name, language: e.target.value as PrinterLanguage })
+      }
+    >
+      {PRINTER_LANGUAGES.map((l) => (
+        <option key={l} value={l}>
+          {t(`print.lang.${l}`)}
+        </option>
+      ))}
+    </select>
   );
 }

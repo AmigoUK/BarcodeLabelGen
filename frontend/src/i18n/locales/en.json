@@ -469,7 +469,19 @@
     "noDevices": "You don't have a connector device yet. Connect one on the Devices page:",
     "localDevice": "This computer — instant print (agent {{version}})",
     "localHint": "Connector detected on this computer — the label goes straight to the printer, skipping the server queue.",
-    "localPrinter": "printer on this computer"
+    "localPrinter": "printer on this computer",
+    "language": "Printer language",
+    "languageHint": "Remembered for this printer. ZPL — Zebra, TPCL — Toshiba, TSPL — TSC, regular printer — office/A4.",
+    "languageFor": "Language of printer {{printer}}",
+    "lang": {
+      "zpl": "ZPL (Zebra)",
+      "tpcl": "TPCL (Toshiba)",
+      "tspl": "TSPL (TSC)",
+      "system": "Regular printer (PDF)"
+    },
+    "systemPrinter": "This is a regular printer — it can't take label data. Use “Download PDF” in the editor toolbar and print it at 100% scale. If it is a label printer, pick its language above.",
+    "updateConnector": "The connector on this computer is too old to print {{language}}. Reinstall it with the wizard on the Devices page (version 0.8.0 or later).",
+    "invalidPayload": "The generated data doesn't match the printer language — send the diagnostics."
   },
   "captures": {
     "title": "Inbox — captured labels",

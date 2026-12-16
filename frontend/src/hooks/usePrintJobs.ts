@@ -18,6 +18,7 @@ type CreatePrintJobInput = {
   printer: string;
   zpl: string;
   copies: number;
+  language?: "zpl" | "tspl" | "tpcl";
 };
 
 export function useCreatePrintJob() {

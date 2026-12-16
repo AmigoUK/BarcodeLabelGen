@@ -15,6 +15,8 @@ export type LocalAgentStatus = {
   agent: string;
   version: string;
   platform?: string;
+  /** F42: languages the connector prints; absent before 0.8.0 (ZPL only). */
+  languages?: string[];
   printers: string[];
   last_poll_ok: boolean;
 };
@@ -57,10 +59,16 @@ export async function fetchLocalPrinters(): Promise<LocalPrinter[]> {
   return body.printers;
 }
 
-export async function printLocal(printer: string, zpl: string, copies: number): Promise<void> {
+export async function printLocal(
+  printer: string,
+  zpl: string,
+  copies: number,
+  language: string = "zpl",
+): Promise<void> {
   await agentFetch("/print", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ printer, zpl, copies }),
+    // `zpl` carries the payload in any language (field name predates F42).
+    body: JSON.stringify({ printer, zpl, copies, language }),
   });
 }

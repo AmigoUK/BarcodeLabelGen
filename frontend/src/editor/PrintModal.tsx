@@ -17,6 +17,15 @@ import { useDevices } from "../hooks/useDevices";
 import { ApiError } from "../lib/api";
 import { useCreatePrintJob, usePrintJobs } from "../hooks/usePrintJobs";
 import { useGenerateZpl } from "../hooks/useZpl";
+import { useGenerateTpcl, useGenerateTspl } from "../hooks/useTspl";
+import { usePrinterSettings, useSavePrinterLanguage } from "../hooks/usePrinterSettings";
+import { compareVersions } from "../lib/connectorVersion";
+import {
+  PRINTER_LANGUAGES,
+  agentSupports,
+  resolveLanguage,
+  type PrinterLanguage,
+} from "../lib/printerLanguage";
 import { fetchLocalPrinters, printLocal, probeLocalAgent } from "../lib/localAgent";
 import type { Device } from "../lib/types";
 import type { CanvasData } from "./types";
@@ -41,6 +50,10 @@ export function PrintModal({ open, onClose, canvas }: Props) {
   const { t } = useTranslation();
   const { data: devices } = useDevices();
   const generateZpl = useGenerateZpl();
+  const generateTspl = useGenerateTspl();
+  const generateTpcl = useGenerateTpcl();
+  const printerSettings = usePrinterSettings();
+  const saveLanguage = useSavePrinterLanguage();
   const createJob = useCreatePrintJob();
 
   const [deviceId, setDeviceId] = useState<number | "" | typeof LOCAL>("");
@@ -110,20 +123,51 @@ export function PrintModal({ open, onClose, canvas }: Props) {
     setLocalOutcome(null);
     setSubmitError(null);
     generateZpl.reset();
+    generateTspl.reset();
+    generateTpcl.reset();
     createJob.reset();
     onClose();
   };
 
+  // F42: the printer's language decides what is generated and sent.
+  const reportedPrinters =
+    deviceId === LOCAL
+      ? (localPrinters.data?.map((p) => ({
+          name: p.name,
+          host: p.host,
+          kind: p.kind,
+          driver: p.driver,
+        })) ?? [])
+      : (selectedDevice?.printers ?? []);
+  const printerInfo = reportedPrinters.find((p) => p.name === printer.trim()) ?? {
+    name: printer.trim(),
+  };
+  const language: PrinterLanguage = resolveLanguage(printerSettings.data, printerInfo);
+  const agentOk =
+    language === "system" ||
+    (deviceId === LOCAL
+      ? agentSupports(localAgent.data ?? {}, language)
+      : language === "zpl" ||
+        !selectedDevice?.agent_version ||
+        (compareVersions(selectedDevice.agent_version, "0.8.0") ?? 0) >= 0);
+
+  const generatePayload = async (): Promise<string> => {
+    const input = { canvas_data: canvas, dpi };
+    if (language === "tpcl") return (await generateTpcl.mutateAsync(input)).tpcl;
+    if (language === "tspl") return (await generateTspl.mutateAsync(input)).tspl;
+    return (await generateZpl.mutateAsync(input)).zpl;
+  };
+
   const submit = async () => {
-    if (deviceId === "" || !printer.trim()) return;
+    if (deviceId === "" || !printer.trim() || language === "system" || !agentOk) return;
     setSubmitError(null);
     try {
-      const { zpl } = await generateZpl.mutateAsync({ canvas_data: canvas, dpi });
+      const zpl = await generatePayload();
       if (deviceId === LOCAL) {
         // Fast path: straight to the loopback agent, no server round-trip.
         setLocalSent({ zpl, printer: printer.trim(), copies });
         try {
-          await printLocal(printer.trim(), zpl, copies);
+          await printLocal(printer.trim(), zpl, copies, language);
           setLocalOutcome("done");
         } catch (err) {
           setLocalOutcome(err instanceof Error ? err.message : String(err));
@@ -135,11 +179,14 @@ export function PrintModal({ open, onClose, canvas }: Props) {
         printer: printer.trim(),
         zpl,
         copies,
+        language,
       });
       setWatchedJobId(job.id);
     } catch (err) {
       if (err instanceof ApiError && err.code === "invalid_zpl") {
         setSubmitError(t("zpl.invalidZpl"));
+      } else if (err instanceof ApiError && err.code === "invalid_payload") {
+        setSubmitError(t("print.invalidPayload"));
       } else {
         setSubmitError(err instanceof Error ? err.message : t("auth.errors.generic"));
       }
@@ -221,11 +268,12 @@ export function PrintModal({ open, onClose, canvas }: Props) {
 
   // --- form ----------------------------------------------------------------
   const noDevices = devices !== undefined && devices.length === 0 && !localAvailable;
-  const reportedPrinters =
-    deviceId === LOCAL
-      ? (localPrinters.data?.map((p) => ({ name: p.name, host: p.host, kind: p.kind })) ?? [])
-      : (selectedDevice?.printers ?? []);
-  const submitting = generateZpl.isPending || createJob.isPending;
+  const submitting =
+    generateZpl.isPending ||
+    generateTspl.isPending ||
+    generateTpcl.isPending ||
+    createJob.isPending;
+  const blocked = language === "system" || !agentOk;
 
   return (
     <Modal
@@ -239,7 +287,7 @@ export function PrintModal({ open, onClose, canvas }: Props) {
           </Button>
           <Button
             onClick={() => void submit()}
-            disabled={submitting || deviceId === "" || !printer.trim()}
+            disabled={submitting || deviceId === "" || !printer.trim() || blocked}
           >
             {submitting ? t("print.submitting") : t("print.submit")}
           </Button>
@@ -303,6 +351,34 @@ export function PrintModal({ open, onClose, canvas }: Props) {
                 placeholder={t("print.printerPlaceholder")}
                 hint={t("print.printerManualHint")}
               />
+            )}
+            <Select
+              label={t("print.language")}
+              value={language}
+              disabled={!printer.trim() || saveLanguage.isPending}
+              onChange={(e) =>
+                saveLanguage.mutate({
+                  printer_name: printer.trim(),
+                  language: e.target.value as PrinterLanguage,
+                })
+              }
+            >
+              {PRINTER_LANGUAGES.map((l) => (
+                <option key={l} value={l}>
+                  {t(`print.lang.${l}`)}
+                </option>
+              ))}
+            </Select>
+            <p className="-mt-2 text-xs text-slate-500">{t("print.languageHint")}</p>
+            {language === "system" && (
+              <p className="rounded-md border border-amber-900 bg-amber-950/40 px-3 py-2 text-xs text-amber-300">
+                {t("print.systemPrinter")}
+              </p>
+            )}
+            {!agentOk && (
+              <p className="rounded-md border border-amber-900 bg-amber-950/40 px-3 py-2 text-xs text-amber-300">
+                {t("print.updateConnector", { language: language.toUpperCase() })}
+              </p>
             )}
             <div className="grid grid-cols-2 gap-3">
               <Input

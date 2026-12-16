@@ -49,6 +49,8 @@ export type PrintJob = {
   device_id: number;
   printer: string;
   copies: number;
+  /** F42: language of the queued payload. */
+  language?: "zpl" | "tspl" | "tpcl";
   status: PrintJobStatus;
   error: string | null;
   created_at: string;

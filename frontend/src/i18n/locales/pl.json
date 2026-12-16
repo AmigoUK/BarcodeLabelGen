@@ -469,7 +469,19 @@
     "noDevices": "Nie masz jeszcze żadnego urządzenia konektora. Podłącz je na stronie Urządzenia:",
     "localDevice": "Ten komputer — druk natychmiastowy (agent {{version}})",
     "localHint": "Wykryto konektor na tym komputerze — etykieta pójdzie prosto na drukarkę, bez kolejki serwera.",
-    "localPrinter": "drukarka z tego komputera"
+    "localPrinter": "drukarka z tego komputera",
+    "language": "Język drukarki",
+    "languageHint": "Zapamiętywany dla tej drukarki. ZPL — Zebra, TPCL — Toshiba, TSPL — TSC, zwykła drukarka — biurowa/A4.",
+    "languageFor": "Język drukarki {{printer}}",
+    "lang": {
+      "zpl": "ZPL (Zebra)",
+      "tpcl": "TPCL (Toshiba)",
+      "tspl": "TSPL (TSC)",
+      "system": "Zwykła drukarka (PDF)"
+    },
+    "systemPrinter": "To zwykła drukarka — nie przyjmuje danych etykiety. Użyj przycisku „Pobierz PDF” w pasku edytora i wydrukuj go w skali 100%. Jeśli to drukarka etykiet, wybierz jej język powyżej.",
+    "updateConnector": "Connector na tym komputerze jest za stary, by drukować {{language}}. Zainstaluj go ponownie kreatorem w Urządzeniach (wersja 0.8.0 lub nowsza).",
+    "invalidPayload": "Wygenerowane dane nie pasują do języka drukarki — wyślij diagnostykę."
   },
   "captures": {
     "title": "Inbox — przechwycone etykiety",
