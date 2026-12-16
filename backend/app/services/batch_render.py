@@ -28,7 +28,7 @@ from app.services.pdf_renderer import (
     _draw_text,
 )
 from app.services.placeholders import evaluate_date_key, is_plain_date_key
-from app.services.rich_text import compile_terms, escape_text
+from app.services.rich_text import compile_terms, escape_text, fill_placeholder, placeholder_key
 
 PLACEHOLDER_RE = re.compile(r"\{\{\s*([^}]+?)\s*\}\}")
 
@@ -44,13 +44,16 @@ def substitute_string(value: str, row: dict[str, Any], *, escape: bool = False) 
     plain {{date}} form, offset/format forms are always computed."""
 
     def repl(m: re.Match[str]) -> str:
-        key = m.group(1).strip()
+        raw = m.group(1).strip()
+        # Rich objects hold markup: tags/entities in the body are not part of
+        # the key, and a value like "Milk <2%" must stay text.
+        key = placeholder_key(raw, rich=escape)
         computed = evaluate_date_key(key)
         if computed is not None and not (is_plain_date_key(key) and key in row):
-            return escape_text(computed) if escape else computed
-        out = "" if key not in row else str(row[key])
-        # Rich objects hold markup: a value like "Milk <2%" must stay text.
-        return escape_text(out) if escape else out
+            out = computed
+        else:
+            out = "" if key not in row else str(row[key])
+        return fill_placeholder(raw, escape_text(out)) if escape else out
 
     return PLACEHOLDER_RE.sub(repl, value)
 

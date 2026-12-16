@@ -15,6 +15,8 @@ from typing import Any
 
 from dateutil.relativedelta import relativedelta
 
+from app.services.rich_text import escape_text, fill_placeholder, placeholder_key
+
 DATE_KEY_RE = re.compile(r"^date(?:([+-])(\d+)([dmy]))?(?::(.+))?$")
 
 DEFAULT_FORMAT = "DD.MM.YYYY"
@@ -59,15 +61,12 @@ def substitute_date_string(value: str, *, today: date | None = None, escape: boo
     token verbatim (single-label / template paths must not blank columns)."""
 
     def repl(m: re.Match[str]) -> str:
-        computed = evaluate_date_key(m.group(1).strip(), today=today)
+        raw = m.group(1).strip()
+        computed = evaluate_date_key(placeholder_key(raw, rich=escape), today=today)
         if computed is None:
             return m.group(0)
-        # Rich objects hold markup; date formats are digits today, but stay safe.
-        return (
-            computed.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-            if escape
-            else computed
-        )
+        # Rich objects hold markup: keep the body's tags, escape the value.
+        return fill_placeholder(raw, escape_text(computed)) if escape else computed
 
     return PLACEHOLDER_RE.sub(repl, value)
 

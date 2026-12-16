@@ -184,3 +184,38 @@ def rich_text_printer_warning(language: str) -> str:
         "text formatting (bold/italic/underline/heading) is not printed in "
         f"{language} yet; printed as plain text"
     )
+
+
+# --- placeholders inside rich markup ---------------------------------------
+# A user can format part of a {{field}} (double-click selects the bare word),
+# and a column name with & / < / > is stored escaped. Neither belongs to the
+# column name; the formatting should apply to the substituted value.
+_PLACEHOLDER_TAG_RE = re.compile(r"(</?[biuh]>)")
+_ENTITY_RE = re.compile(r"&(lt|gt|amp);")
+
+
+def placeholder_key(raw: str, *, rich: bool) -> str:
+    """Column / date key of a {{...}} body. Rich bodies drop tags and decode
+    entities; plain bodies are taken literally."""
+    if not rich:
+        return raw.strip()
+    text = "".join(
+        t for t in _PLACEHOLDER_TAG_RE.split(raw) if not _PLACEHOLDER_TAG_RE.fullmatch(t)
+    )
+    return _ENTITY_RE.sub(lambda m: _ENTITIES[m.group(1)], text).strip()
+
+
+def fill_placeholder(raw: str, escaped_value: str) -> str:
+    """Rebuild a rich {{...}} body with its value: every tag is kept (so the
+    markup stays balanced), the value takes the place of the first text."""
+    out: list[str] = []
+    placed = False
+    for tok in _PLACEHOLDER_TAG_RE.split(raw):
+        if _PLACEHOLDER_TAG_RE.fullmatch(tok):
+            out.append(tok)
+        elif tok.strip() and not placed:
+            out.append(escaped_value)
+            placed = True
+    if not placed:
+        out.append(escaped_value)
+    return "".join(out)

@@ -7,6 +7,7 @@
  *   4. Submit batch job, poll progress, download PDF
  */
 
+import { placeholderKey } from "../lib/richText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../components/ui/Button";
@@ -64,7 +65,7 @@ function detectTemplatePlaceholders(canvas: CanvasData): string[] {
     let m: RegExpExecArray | null;
     PLACEHOLDER_RE.lastIndex = 0;
     while ((m = PLACEHOLDER_RE.exec(text)) !== null) {
-      const key = m[1].trim();
+      const key = placeholderKey(m[1], obj.type === "text" && obj.rich === true);
       // Computed date forms ({{date+14d}}, {{date:YYYY-MM-DD}}) never map
       // to a column; only the bare {{date}} may be shadowed by one.
       if (evaluateDatePlaceholder(key) !== null && !isPlainDateKey(key)) continue;

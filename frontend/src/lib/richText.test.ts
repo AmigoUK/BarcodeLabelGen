@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import vectors from "../../../docs/fixtures/rich-text-vectors.json";
 import {
+  placeholderKey,
   type Line,
   applyEmphasis,
   compileTerms,
@@ -39,4 +40,12 @@ describe("compileTerms", () => {
     const b = serialize(applyEmphasis(parse("milk"), re));
     expect(a).toBe(b);
   });
+});
+
+describe("placeholderKey (shared vectors)", () => {
+  for (const c of vectors.placeholder_key) {
+    it(`${c.rich ? "rich" : "plain"}: ${c.raw}`, () => {
+      expect(placeholderKey(c.raw, c.rich)).toBe(c.key);
+    });
+  }
 });

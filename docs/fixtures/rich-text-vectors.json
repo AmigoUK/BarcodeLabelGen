@@ -1,1438 +1,1475 @@
 {
- "_comment": "Shared rich-text vectors: run by backend/tests/test_rich_text.py and frontend/src/lib/richText.test.ts. Expected markup is canonical serialize() output.",
- "parse": [
-  {
-   "markup": "plain text",
-   "lines": [
+  "_comment": "Shared rich-text vectors: run by backend/tests/test_rich_text.py and frontend/src/lib/richText.test.ts. Expected markup is canonical serialize() output.",
+  "parse": [
     {
-     "heading": false,
-     "runs": [
-      {
-       "text": "plain text",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "",
-   "lines": [
-    {
-     "heading": false,
-     "runs": []
-    }
-   ]
-  },
-  {
-   "markup": "a\nb",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "a",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
+      "markup": "plain text",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "plain text",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
     },
     {
-     "heading": false,
-     "runs": [
-      {
-       "text": "b",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "a\n\nb",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "a",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
+      "markup": "",
+      "lines": [
+        {
+          "heading": false,
+          "runs": []
+        }
+      ]
     },
     {
-     "heading": false,
-     "runs": []
+      "markup": "a\nb",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "a",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        },
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "b",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
     },
     {
-     "heading": false,
-     "runs": [
-      {
-       "text": "b",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "x <b>bold</b> y",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "x ",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": "bold",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": " y",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<b><i>bi</i></b>",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "bi",
-       "bold": true,
-       "italic": true,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<i><b>bi</b></i>",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "bi",
-       "bold": true,
-       "italic": true,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<u>under</u>",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "under",
-       "bold": false,
-       "italic": false,
-       "underline": true
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<b>a<i>b</i>c</b>",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "a",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": "b",
-       "bold": true,
-       "italic": true,
-       "underline": false
-      },
-      {
-       "text": "c",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<b>open to end",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "open to end",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<b>first\nsecond",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "first",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      }
-     ]
+      "markup": "a\n\nb",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "a",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        },
+        {
+          "heading": false,
+          "runs": []
+        },
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "b",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
     },
     {
-     "heading": false,
-     "runs": [
-      {
-       "text": "second",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "stray </b> close",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "stray  close",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<x>unknown</x>",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "<x>unknown</x>",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "&lt;2% &amp; &gt;",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "<2% & >",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "&foo; &amp",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "&foo; &amp",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<h>Title</h>",
-   "lines": [
-    {
-     "heading": true,
-     "runs": [
-      {
-       "text": "Title",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<h>Ti<b>tl</b>e</h>\nbody",
-   "lines": [
-    {
-     "heading": true,
-     "runs": [
-      {
-       "text": "Ti",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": "tl",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": "e",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
+      "markup": "x <b>bold</b> y",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "x ",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": "bold",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": " y",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
     },
     {
-     "heading": false,
-     "runs": [
-      {
-       "text": "body",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<h>unclosed heading",
-   "lines": [
-    {
-     "heading": true,
-     "runs": [
-      {
-       "text": "unclosed heading",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "text <h>not</h> heading",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "text <h>not</h> heading",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<b>a</b><b>b</b>",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "ab",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<b></b>",
-   "lines": [
-    {
-     "heading": false,
-     "runs": []
-    }
-   ]
-  },
-  {
-   "markup": "<B>upper</B>",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "<B>upper</B>",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "{{sklad}} <b>{{name}}</b>",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "{{sklad}} ",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": "{{name}}",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "markup": "<b><b>double</b> still</b> no",
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "double still",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": " no",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ]
-  }
- ],
- "serialize": [
-  {
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "x ",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": "bold",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": " y",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ],
-   "markup": "x <b>bold</b> y"
-  },
-  {
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "bi",
-       "bold": true,
-       "italic": true,
-       "underline": true
-      }
-     ]
-    }
-   ],
-   "markup": "<b><i><u>bi</u></i></b>"
-  },
-  {
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "iu",
-       "bold": false,
-       "italic": true,
-       "underline": true
-      }
-     ]
-    }
-   ],
-   "markup": "<i><u>iu</u></i>"
-  },
-  {
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "a",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": "b",
-       "bold": true,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ],
-   "markup": "<b>ab</b>"
-  },
-  {
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      },
-      {
-       "text": "x",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ],
-   "markup": "x"
-  },
-  {
-   "lines": [
-    {
-     "heading": false,
-     "runs": [
-      {
-       "text": "<2% & >",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ],
-   "markup": "&lt;2% &amp; &gt;"
-  },
-  {
-   "lines": [
-    {
-     "heading": true,
-     "runs": [
-      {
-       "text": "T",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
+      "markup": "<b><i>bi</i></b>",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "bi",
+              "bold": true,
+              "italic": true,
+              "underline": false
+            }
+          ]
+        }
+      ]
     },
     {
-     "heading": false,
-     "runs": [
-      {
-       "text": "b",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
-    }
-   ],
-   "markup": "<h>T</h>\nb"
-  },
-  {
-   "lines": [
-    {
-     "heading": true,
-     "runs": []
-    }
-   ],
-   "markup": "<h></h>"
-  },
-  {
-   "lines": [
-    {
-     "heading": false,
-     "runs": []
+      "markup": "<i><b>bi</b></i>",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "bi",
+              "bold": true,
+              "italic": true,
+              "underline": false
+            }
+          ]
+        }
+      ]
     },
     {
-     "heading": false,
-     "runs": [
-      {
-       "text": "a",
-       "bold": false,
-       "italic": false,
-       "underline": false
-      }
-     ]
+      "markup": "<u>under</u>",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "under",
+              "bold": false,
+              "italic": false,
+              "underline": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "<b>a<i>b</i>c</b>",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "a",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": "b",
+              "bold": true,
+              "italic": true,
+              "underline": false
+            },
+            {
+              "text": "c",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "<b>open to end",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "open to end",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "<b>first\nsecond",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "first",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        },
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "second",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "stray </b> close",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "stray  close",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "<x>unknown</x>",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "<x>unknown</x>",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "&lt;2% &amp; &gt;",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "<2% & >",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "&foo; &amp",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "&foo; &amp",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "<h>Title</h>",
+      "lines": [
+        {
+          "heading": true,
+          "runs": [
+            {
+              "text": "Title",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "<h>Ti<b>tl</b>e</h>\nbody",
+      "lines": [
+        {
+          "heading": true,
+          "runs": [
+            {
+              "text": "Ti",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": "tl",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": "e",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        },
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "body",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "<h>unclosed heading",
+      "lines": [
+        {
+          "heading": true,
+          "runs": [
+            {
+              "text": "unclosed heading",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "text <h>not</h> heading",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "text <h>not</h> heading",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "<b>a</b><b>b</b>",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "ab",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "<b></b>",
+      "lines": [
+        {
+          "heading": false,
+          "runs": []
+        }
+      ]
+    },
+    {
+      "markup": "<B>upper</B>",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "<B>upper</B>",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "{{sklad}} <b>{{name}}</b>",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "{{sklad}} ",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": "{{name}}",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "markup": "<b><b>double</b> still</b> no",
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "double still",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": " no",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ]
     }
-   ],
-   "markup": "\na"
-  }
- ],
- "escape": [
-  {
-   "text": "a<b>&c",
-   "escaped": "a&lt;b&gt;&amp;c"
-  },
-  {
-   "text": "plain",
-   "escaped": "plain"
-  },
-  {
-   "text": "&amp;",
-   "escaped": "&amp;amp;"
-  },
-  {
-   "text": "",
-   "escaped": ""
-  }
- ],
- "strip": [
-  {
-   "markup": "<h>Bread</h>\nFlour <b>milk</b> &amp; salt",
-   "plain": "Bread\nFlour milk & salt"
-  },
-  {
-   "markup": "<x>keep</x>",
-   "plain": "<x>keep</x>"
-  },
-  {
-   "markup": "",
-   "plain": ""
-  },
-  {
-   "markup": "a<i>b</i>c",
-   "plain": "abc"
-  }
- ],
- "emphasis": [
-  {
-   "markup": "Wheat flour, MILK, eggs, nutmeg",
-   "forms": [
-    "wheat",
-    "milk",
-    "eggs",
-    "egg"
-   ],
-   "expected": "<b>Wheat</b> flour, <b>MILK</b>, <b>eggs</b>, nutmeg"
-  },
-  {
-   "markup": "goats oats",
-   "forms": [
-    "oats",
-    "oat"
-   ],
-   "expected": "goats <b>oats</b>"
-  },
-  {
-   "markup": "(milk)",
-   "forms": [
-    "milk"
-   ],
-   "expected": "(<b>milk</b>)"
-  },
-  {
-   "markup": "sesame seeds, sesame",
-   "forms": [
-    "sesame",
-    "sesame seeds"
-   ],
-   "expected": "<b>sesame seeds</b>, <b>sesame</b>"
-  },
-  {
-   "markup": "brazil  nuts",
-   "forms": [
-    "brazil nuts"
-   ],
-   "expected": "<b>brazil  nuts</b>"
-  },
-  {
-   "markup": "<i>mi</i>lk",
-   "forms": [
-    "milk"
-   ],
-   "expected": "<b><i>mi</i></b><b>lk</b>"
-  },
-  {
-   "markup": "<b>milk</b> and milk",
-   "forms": [
-    "milk"
-   ],
-   "expected": "<b>milk</b> and <b>milk</b>"
-  },
-  {
-   "markup": "Allergens in BOLD",
-   "forms": [
-    "bold"
-   ],
-   "expected": "Allergens in <b>BOLD</b>"
-  },
-  {
-   "markup": "milk",
-   "forms": [],
-   "expected": "milk"
-  },
-  {
-   "markup": "mąka pszenna, pszenną",
-   "forms": [
-    "pszenna"
-   ],
-   "expected": "mąka <b>pszenna</b>, pszenną"
-  },
-  {
-   "markup": "żmilk milk2 milk_powder egg-free",
-   "forms": [
-    "milk",
-    "egg"
-   ],
-   "expected": "żmilk milk2 <b>milk</b>_powder <b>egg</b>-free"
-  },
-  {
-   "markup": "<h>Milk bread</h>\nmilk",
-   "forms": [
-    "milk"
-   ],
-   "expected": "<h><b>Milk</b> bread</h>\n<b>milk</b>"
-  },
-  {
-   "markup": "<u>whey protein</u>",
-   "forms": [
-    "whey"
-   ],
-   "expected": "<b><u>whey</u></b><u> protein</u>"
-  },
-  {
-   "markup": "Contains: SOY, soya; Soybeans.",
-   "forms": [
-    "soy",
-    "soya",
-    "soybeans"
-   ],
-   "expected": "Contains: <b>SOY</b>, <b>soya</b>; <b>Soybeans</b>."
-  },
-  {
-   "markup": "&lt;milk&gt;",
-   "forms": [
-    "milk"
-   ],
-   "expected": "&lt;<b>milk</b>&gt;"
-  },
-  {
-   "markup": "milk",
-   "forms": [
-    "mi.k"
-   ],
-   "expected": "milk"
-  },
-  {
-   "markup": "",
-   "forms": [
-    "milk"
-   ],
-   "expected": ""
-  }
- ],
- "_layout_measure": "width = len(text) * size * (0.6 if bold else 0.5); italic/underline ignored",
- "layout": [
-  {
-   "name": "single line no width",
-   "markup": "ab cd",
-   "font_size": 2,
-   "width": null,
-   "height": null,
-   "align": "left",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
+  ],
+  "serialize": [
+    {
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "x ",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": "bold",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": " y",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ],
+      "markup": "x <b>bold</b> y"
+    },
+    {
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "bi",
+              "bold": true,
+              "italic": true,
+              "underline": true
+            }
+          ]
+        }
+      ],
+      "markup": "<b><i><u>bi</u></i></b>"
+    },
+    {
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "iu",
+              "bold": false,
+              "italic": true,
+              "underline": true
+            }
+          ]
+        }
+      ],
+      "markup": "<i><u>iu</u></i>"
+    },
+    {
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "a",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": "b",
+              "bold": true,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ],
+      "markup": "<b>ab</b>"
+    },
+    {
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            },
+            {
+              "text": "x",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ],
+      "markup": "x"
+    },
+    {
+      "lines": [
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "<2% & >",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ],
+      "markup": "&lt;2% &amp; &gt;"
+    },
+    {
+      "lines": [
+        {
+          "heading": true,
+          "runs": [
+            {
+              "text": "T",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        },
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "b",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ],
+      "markup": "<h>T</h>\nb"
+    },
+    {
+      "lines": [
+        {
+          "heading": true,
+          "runs": []
+        }
+      ],
+      "markup": "<h></h>"
+    },
+    {
+      "lines": [
+        {
+          "heading": false,
+          "runs": []
+        },
+        {
+          "heading": false,
+          "runs": [
+            {
+              "text": "a",
+              "bold": false,
+              "italic": false,
+              "underline": false
+            }
+          ]
+        }
+      ],
+      "markup": "\na"
+    }
+  ],
+  "escape": [
+    {
+      "text": "a<b>&c",
+      "escaped": "a&lt;b&gt;&amp;c"
+    },
+    {
+      "text": "plain",
+      "escaped": "plain"
+    },
+    {
+      "text": "&amp;",
+      "escaped": "&amp;amp;"
+    },
+    {
+      "text": "",
+      "escaped": ""
+    }
+  ],
+  "strip": [
+    {
+      "markup": "<h>Bread</h>\nFlour <b>milk</b> &amp; salt",
+      "plain": "Bread\nFlour milk & salt"
+    },
+    {
+      "markup": "<x>keep</x>",
+      "plain": "<x>keep</x>"
+    },
+    {
+      "markup": "",
+      "plain": ""
+    },
+    {
+      "markup": "a<i>b</i>c",
+      "plain": "abc"
+    }
+  ],
+  "emphasis": [
+    {
+      "markup": "Wheat flour, MILK, eggs, nutmeg",
+      "forms": [
+        "wheat",
+        "milk",
+        "eggs",
+        "egg"
+      ],
+      "expected": "<b>Wheat</b> flour, <b>MILK</b>, <b>eggs</b>, nutmeg"
+    },
+    {
+      "markup": "goats oats",
+      "forms": [
+        "oats",
+        "oat"
+      ],
+      "expected": "goats <b>oats</b>"
+    },
+    {
+      "markup": "(milk)",
+      "forms": [
+        "milk"
+      ],
+      "expected": "(<b>milk</b>)"
+    },
+    {
+      "markup": "sesame seeds, sesame",
+      "forms": [
+        "sesame",
+        "sesame seeds"
+      ],
+      "expected": "<b>sesame seeds</b>, <b>sesame</b>"
+    },
+    {
+      "markup": "brazil  nuts",
+      "forms": [
+        "brazil nuts"
+      ],
+      "expected": "<b>brazil  nuts</b>"
+    },
+    {
+      "markup": "<i>mi</i>lk",
+      "forms": [
+        "milk"
+      ],
+      "expected": "<b><i>mi</i></b><b>lk</b>"
+    },
+    {
+      "markup": "<b>milk</b> and milk",
+      "forms": [
+        "milk"
+      ],
+      "expected": "<b>milk</b> and <b>milk</b>"
+    },
+    {
+      "markup": "Allergens in BOLD",
+      "forms": [
+        "bold"
+      ],
+      "expected": "Allergens in <b>BOLD</b>"
+    },
+    {
+      "markup": "milk",
+      "forms": [],
+      "expected": "milk"
+    },
+    {
+      "markup": "mąka pszenna, pszenną",
+      "forms": [
+        "pszenna"
+      ],
+      "expected": "mąka <b>pszenna</b>, pszenną"
+    },
+    {
+      "markup": "żmilk milk2 milk_powder egg-free",
+      "forms": [
+        "milk",
+        "egg"
+      ],
+      "expected": "żmilk milk2 <b>milk</b>_powder <b>egg</b>-free"
+    },
+    {
+      "markup": "<h>Milk bread</h>\nmilk",
+      "forms": [
+        "milk"
+      ],
+      "expected": "<h><b>Milk</b> bread</h>\n<b>milk</b>"
+    },
+    {
+      "markup": "<u>whey protein</u>",
+      "forms": [
+        "whey"
+      ],
+      "expected": "<b><u>whey</u></b><u> protein</u>"
+    },
+    {
+      "markup": "Contains: SOY, soya; Soybeans.",
+      "forms": [
+        "soy",
+        "soya",
+        "soybeans"
+      ],
+      "expected": "Contains: <b>SOY</b>, <b>soya</b>; <b>Soybeans</b>."
+    },
+    {
+      "markup": "&lt;milk&gt;",
+      "forms": [
+        "milk"
+      ],
+      "expected": "&lt;<b>milk</b>&gt;"
+    },
+    {
+      "markup": "milk",
+      "forms": [
+        "mi.k"
+      ],
+      "expected": "milk"
+    },
+    {
+      "markup": "",
+      "forms": [
+        "milk"
+      ],
+      "expected": ""
+    }
+  ],
+  "_layout_measure": "width = len(text) * size * (0.6 if bold else 0.5); italic/underline ignored",
+  "layout": [
+    {
+      "name": "single line no width",
+      "markup": "ab cd",
+      "font_size": 2,
+      "width": null,
+      "height": null,
+      "align": "left",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 5,
+            "segments": [
+              {
+                "x": 0,
+                "text": "ab cd",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 5
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrap at width",
+      "markup": "ab cd ef",
+      "font_size": 2,
       "width": 5,
-      "segments": [
-       {
-        "x": 0,
-        "text": "ab cd",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 5
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "wrap at width",
-   "markup": "ab cd ef",
-   "font_size": 2,
-   "width": 5,
-   "height": null,
-   "align": "left",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
-      "width": 5,
-      "segments": [
-       {
-        "x": 0,
-        "text": "ab cd",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 5
-       }
-      ]
-     },
-     {
-      "top": 2.4,
-      "size": 2,
-      "height": 2.4,
-      "width": 2,
-      "segments": [
-       {
-        "x": 0,
-        "text": "ef",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 2
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "runs across styles",
-   "markup": "a<b>bc</b> d",
-   "font_size": 2,
-   "width": null,
-   "height": null,
-   "align": "left",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
-      "width": 5.4,
-      "segments": [
-       {
-        "x": 0,
-        "text": "a",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 1
-       },
-       {
-        "x": 1,
-        "text": "bc",
-        "bold": true,
-        "italic": false,
-        "underline": false,
-        "width": 2.4
-       },
-       {
-        "x": 3.4,
-        "text": " d",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 2
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "heading line",
-   "markup": "<h>Hi</h>\nyo",
-   "font_size": 2,
-   "width": null,
-   "height": null,
-   "align": "left",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2.8,
-      "height": 3.36,
-      "width": 3.36,
-      "segments": [
-       {
-        "x": 0,
-        "text": "Hi",
-        "bold": true,
-        "italic": false,
-        "underline": false,
-        "width": 3.36
-       }
-      ]
-     },
-     {
-      "top": 3.36,
-      "size": 2,
-      "height": 2.4,
-      "width": 2,
-      "segments": [
-       {
-        "x": 0,
-        "text": "yo",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 2
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "center",
-   "markup": "ab",
-   "font_size": 2,
-   "width": 10,
-   "height": null,
-   "align": "center",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
-      "width": 2,
-      "segments": [
-       {
-        "x": 4,
-        "text": "ab",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 2
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "right",
-   "markup": "ab",
-   "font_size": 2,
-   "width": 10,
-   "height": null,
-   "align": "right",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
-      "width": 2,
-      "segments": [
-       {
-        "x": 8,
-        "text": "ab",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 2
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "align ignored without width",
-   "markup": "ab",
-   "font_size": 2,
-   "width": null,
-   "height": null,
-   "align": "center",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
-      "width": 2,
-      "segments": [
-       {
-        "x": 0,
-        "text": "ab",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 2
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "word spanning runs wraps whole",
-   "markup": "x <b>y</b>z w",
-   "font_size": 2,
-   "width": 3,
-   "height": null,
-   "align": "left",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
-      "width": 1,
-      "segments": [
-       {
-        "x": 0,
-        "text": "x",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 1
-       }
-      ]
-     },
-     {
-      "top": 2.4,
-      "size": 2,
-      "height": 2.4,
-      "width": 2.2,
-      "segments": [
-       {
-        "x": 0,
-        "text": "y",
-        "bold": true,
-        "italic": false,
-        "underline": false,
-        "width": 1.2
-       },
-       {
-        "x": 1.2,
-        "text": "z",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 1
-       }
-      ]
-     },
-     {
-      "top": 4.8,
-      "size": 2,
-      "height": 2.4,
-      "width": 1,
-      "segments": [
-       {
-        "x": 0,
-        "text": "w",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 1
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "empty line keeps height",
-   "markup": "a\n\nb",
-   "font_size": 2,
-   "width": null,
-   "height": null,
-   "align": "left",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
-      "width": 1,
-      "segments": [
-       {
-        "x": 0,
-        "text": "a",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 1
-       }
-      ]
-     },
-     {
-      "top": 2.4,
-      "size": 2,
-      "height": 2.4,
-      "width": 0,
-      "segments": []
-     },
-     {
-      "top": 4.8,
-      "size": 2,
-      "height": 2.4,
-      "width": 1,
-      "segments": [
-       {
-        "x": 0,
-        "text": "b",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 1
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "underline segment",
-   "markup": "<u>a b</u>",
-   "font_size": 2,
-   "width": null,
-   "height": null,
-   "align": "left",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
+      "height": null,
+      "align": "left",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 5,
+            "segments": [
+              {
+                "x": 0,
+                "text": "ab cd",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 5
+              }
+            ]
+          },
+          {
+            "top": 2.4,
+            "size": 2,
+            "height": 2.4,
+            "width": 2,
+            "segments": [
+              {
+                "x": 0,
+                "text": "ef",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "runs across styles",
+      "markup": "a<b>bc</b> d",
+      "font_size": 2,
+      "width": null,
+      "height": null,
+      "align": "left",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 5.4,
+            "segments": [
+              {
+                "x": 0,
+                "text": "a",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 1
+              },
+              {
+                "x": 1,
+                "text": "bc",
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "width": 2.4
+              },
+              {
+                "x": 3.4,
+                "text": " d",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "heading line",
+      "markup": "<h>Hi</h>\nyo",
+      "font_size": 2,
+      "width": null,
+      "height": null,
+      "align": "left",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2.8,
+            "height": 3.36,
+            "width": 3.36,
+            "segments": [
+              {
+                "x": 0,
+                "text": "Hi",
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "width": 3.36
+              }
+            ]
+          },
+          {
+            "top": 3.36,
+            "size": 2,
+            "height": 2.4,
+            "width": 2,
+            "segments": [
+              {
+                "x": 0,
+                "text": "yo",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "center",
+      "markup": "ab",
+      "font_size": 2,
+      "width": 10,
+      "height": null,
+      "align": "center",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 2,
+            "segments": [
+              {
+                "x": 4,
+                "text": "ab",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "right",
+      "markup": "ab",
+      "font_size": 2,
+      "width": 10,
+      "height": null,
+      "align": "right",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 2,
+            "segments": [
+              {
+                "x": 8,
+                "text": "ab",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "align ignored without width",
+      "markup": "ab",
+      "font_size": 2,
+      "width": null,
+      "height": null,
+      "align": "center",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 2,
+            "segments": [
+              {
+                "x": 0,
+                "text": "ab",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "word spanning runs wraps whole",
+      "markup": "x <b>y</b>z w",
+      "font_size": 2,
       "width": 3,
-      "segments": [
-       {
-        "x": 0,
-        "text": "a b",
-        "bold": false,
-        "italic": false,
-        "underline": true,
-        "width": 3
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "auto-fit picks largest fitting size",
-   "markup": "aaaa bbbb",
-   "font_size": 3,
-   "width": 4,
-   "height": 10,
-   "align": "left",
-   "auto_fit": [
-    1,
-    3,
-    0.5
-   ],
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
+      "height": null,
+      "align": "left",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 1,
+            "segments": [
+              {
+                "x": 0,
+                "text": "x",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 1
+              }
+            ]
+          },
+          {
+            "top": 2.4,
+            "size": 2,
+            "height": 2.4,
+            "width": 2.2,
+            "segments": [
+              {
+                "x": 0,
+                "text": "y",
+                "bold": true,
+                "italic": false,
+                "underline": false,
+                "width": 1.2
+              },
+              {
+                "x": 1.2,
+                "text": "z",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 1
+              }
+            ]
+          },
+          {
+            "top": 4.8,
+            "size": 2,
+            "height": 2.4,
+            "width": 1,
+            "segments": [
+              {
+                "x": 0,
+                "text": "w",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty line keeps height",
+      "markup": "a\n\nb",
+      "font_size": 2,
+      "width": null,
+      "height": null,
+      "align": "left",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 1,
+            "segments": [
+              {
+                "x": 0,
+                "text": "a",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 1
+              }
+            ]
+          },
+          {
+            "top": 2.4,
+            "size": 2,
+            "height": 2.4,
+            "width": 0,
+            "segments": []
+          },
+          {
+            "top": 4.8,
+            "size": 2,
+            "height": 2.4,
+            "width": 1,
+            "segments": [
+              {
+                "x": 0,
+                "text": "b",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "underline segment",
+      "markup": "<u>a b</u>",
+      "font_size": 2,
+      "width": null,
+      "height": null,
+      "align": "left",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 3,
+            "segments": [
+              {
+                "x": 0,
+                "text": "a b",
+                "bold": false,
+                "italic": false,
+                "underline": true,
+                "width": 3
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "auto-fit picks largest fitting size",
+      "markup": "aaaa bbbb",
+      "font_size": 3,
       "width": 4,
-      "segments": [
-       {
-        "x": 0,
-        "text": "aaaa",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 4
-       }
-      ]
-     },
-     {
-      "top": 2.4,
-      "size": 2,
-      "height": 2.4,
+      "height": 10,
+      "align": "left",
+      "auto_fit": [
+        1,
+        3,
+        0.5
+      ],
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 4,
+            "segments": [
+              {
+                "x": 0,
+                "text": "aaaa",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 4
+              }
+            ]
+          },
+          {
+            "top": 2.4,
+            "size": 2,
+            "height": 2.4,
+            "width": 4,
+            "segments": [
+              {
+                "x": 0,
+                "text": "bbbb",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 4
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "auto-fit nothing fits → min",
+      "markup": "aaaaaaaa",
+      "font_size": 2,
+      "width": 2,
+      "height": 10,
+      "align": "left",
+      "auto_fit": [
+        1,
+        2,
+        0.5
+      ],
+      "expected": {
+        "font_size": 1,
+        "fits": false,
+        "lines": [
+          {
+            "top": 0,
+            "size": 1,
+            "height": 1.2,
+            "width": 4,
+            "segments": [
+              {
+                "x": 0,
+                "text": "aaaaaaaa",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 4
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "overflow without auto-fit reports not fitting",
+      "markup": "aaaaaa",
+      "font_size": 2,
       "width": 4,
-      "segments": [
-       {
-        "x": 0,
-        "text": "bbbb",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 4
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "auto-fit nothing fits → min",
-   "markup": "aaaaaaaa",
-   "font_size": 2,
-   "width": 2,
-   "height": 10,
-   "align": "left",
-   "auto_fit": [
-    1,
-    2,
-    0.5
-   ],
-   "expected": {
-    "font_size": 1,
-    "fits": false,
-    "lines": [
-     {
-      "top": 0,
-      "size": 1,
-      "height": 1.2,
+      "height": 10,
+      "align": "left",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": false,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 6,
+            "segments": [
+              {
+                "x": 0,
+                "text": "aaaaaa",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 6
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "height overflow reports not fitting",
+      "markup": "a\nb\nc",
+      "font_size": 2,
       "width": 4,
-      "segments": [
-       {
-        "x": 0,
-        "text": "aaaaaaaa",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 4
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "overflow without auto-fit reports not fitting",
-   "markup": "aaaaaa",
-   "font_size": 2,
-   "width": 4,
-   "height": 10,
-   "align": "left",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": false,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
-      "width": 6,
-      "segments": [
-       {
-        "x": 0,
-        "text": "aaaaaa",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 6
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "height overflow reports not fitting",
-   "markup": "a\nb\nc",
-   "font_size": 2,
-   "width": 4,
-   "height": 5,
-   "align": "left",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": false,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
-      "width": 1,
-      "segments": [
-       {
-        "x": 0,
-        "text": "a",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 1
-       }
-      ]
-     },
-     {
-      "top": 2.4,
-      "size": 2,
-      "height": 2.4,
-      "width": 1,
-      "segments": [
-       {
-        "x": 0,
-        "text": "b",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 1
-       }
-      ]
-     },
-     {
-      "top": 4.8,
-      "size": 2,
-      "height": 2.4,
-      "width": 1,
-      "segments": [
-       {
-        "x": 0,
-        "text": "c",
-        "bold": false,
-        "italic": false,
-        "underline": false,
-        "width": 1
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "empty markup",
-   "markup": "",
-   "font_size": 2,
-   "width": null,
-   "height": null,
-   "align": "left",
-   "auto_fit": null,
-   "expected": {
-    "font_size": 2,
-    "fits": true,
-    "lines": [
-     {
-      "top": 0,
-      "size": 2,
-      "height": 2.4,
-      "width": 0,
-      "segments": []
-     }
-    ]
-   }
-  }
- ]
+      "height": 5,
+      "align": "left",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": false,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 1,
+            "segments": [
+              {
+                "x": 0,
+                "text": "a",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 1
+              }
+            ]
+          },
+          {
+            "top": 2.4,
+            "size": 2,
+            "height": 2.4,
+            "width": 1,
+            "segments": [
+              {
+                "x": 0,
+                "text": "b",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 1
+              }
+            ]
+          },
+          {
+            "top": 4.8,
+            "size": 2,
+            "height": 2.4,
+            "width": 1,
+            "segments": [
+              {
+                "x": 0,
+                "text": "c",
+                "bold": false,
+                "italic": false,
+                "underline": false,
+                "width": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty markup",
+      "markup": "",
+      "font_size": 2,
+      "width": null,
+      "height": null,
+      "align": "left",
+      "auto_fit": null,
+      "expected": {
+        "font_size": 2,
+        "fits": true,
+        "lines": [
+          {
+            "top": 0,
+            "size": 2,
+            "height": 2.4,
+            "width": 0,
+            "segments": []
+          }
+        ]
+      }
+    }
+  ],
+  "placeholder_key": [
+    {
+      "raw": "name",
+      "rich": true,
+      "key": "name"
+    },
+    {
+      "raw": "<b>name</b>",
+      "rich": true,
+      "key": "name"
+    },
+    {
+      "raw": "<b>na</b>me",
+      "rich": true,
+      "key": "name"
+    },
+    {
+      "raw": "Salt &amp; Fat",
+      "rich": true,
+      "key": "Salt & Fat"
+    },
+    {
+      "raw": "a &lt;b&gt; c",
+      "rich": true,
+      "key": "a <b> c"
+    },
+    {
+      "raw": "Salt & Fat",
+      "rich": false,
+      "key": "Salt & Fat"
+    },
+    {
+      "raw": "<b>name</b>",
+      "rich": false,
+      "key": "<b>name</b>"
+    }
+  ]
 }

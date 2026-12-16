@@ -1,3 +1,4 @@
+import { placeholderKey } from "../lib/richText";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,19 +41,27 @@ const BARCODE_TYPES: { value: BarcodeType; label: string }[] = [
   { value: "qr", label: "QR" },
 ];
 
-function detectPlaceholders(value: string): string[] {
+function detectPlaceholders(value: string, rich: boolean): string[] {
   const out = new Set<string>();
   const pattern = /\{\{\s*([^}]+?)\s*\}\}/g;
   let m: RegExpExecArray | null;
   while ((m = pattern.exec(value)) !== null) {
-    out.add(m[1]);
+    out.add(placeholderKey(m[1], rich));
   }
   return Array.from(out);
 }
 
-function PlaceholderChips({ value, label }: { value: string; label: string }) {
+function PlaceholderChips({
+  value,
+  label,
+  rich = false,
+}: {
+  value: string;
+  label: string;
+  rich?: boolean;
+}) {
   const { t } = useTranslation();
-  const fields = detectPlaceholders(value);
+  const fields = detectPlaceholders(value, rich);
   if (fields.length === 0) return null;
   return (
     <div className="mt-1 space-y-1">
@@ -361,7 +370,11 @@ function TextProps({ obj, update }: { obj: TextObject; update: (p: Partial<TextO
         <p className="mt-1 text-xs text-slate-500">
           {t("editor.dynamicHint", { interpolation: { prefix: "[[", suffix: "]]" } })}
         </p>
-        <PlaceholderChips value={obj.text} label={t("editor.dynamicFields")} />
+        <PlaceholderChips
+          value={obj.text}
+          rich={obj.rich === true}
+          label={t("editor.dynamicFields")}
+        />
       </div>
       <div className="grid grid-cols-2 gap-2">
         <NumberInput

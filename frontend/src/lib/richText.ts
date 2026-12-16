@@ -145,3 +145,14 @@ export function applyEmphasis(lines: Line[], re: RegExp | null): Line[] {
     return { heading: line.heading, runs: normalizeRuns(pieces) };
   });
 }
+
+/** Column / date key of a {{...}} body. In rich markup, tags (formatting
+ *  applied to part of a field) and entities are not part of the column
+ *  name; plain text is taken literally. Mirrors rich_text.placeholder_key. */
+export function placeholderKey(raw: string, rich: boolean): string {
+  if (!rich) return raw.trim();
+  return raw
+    .replace(/<\/?[biuh]>/g, "")
+    .replace(/&(lt|gt|amp);/g, (_, e: string) => (e === "lt" ? "<" : e === "gt" ? ">" : "&"))
+    .trim();
+}
