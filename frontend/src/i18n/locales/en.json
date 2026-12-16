@@ -121,6 +121,8 @@
     }
   },
   "templates": {
+    "description": "Description (optional)",
+    "nameRequired": "Enter a name (1–200 characters).",
     "new": "New template",
     "name": "Template name",
     "format": "Label format",
@@ -167,6 +169,8 @@
     "featuredHint": "Preview image shown on the list card and in the Library (PNG/JPG/SVG, max 5 MB)."
   },
   "editor": {
+    "renameHint": "Click to rename the template",
+    "renameFailed": "Rename failed",
     "add": "Add",
     "text": "Text",
     "rect": "Rectangle",

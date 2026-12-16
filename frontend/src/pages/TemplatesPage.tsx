@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { ImportTemplateModal } from "../components/ImportTemplateModal";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
+import { TEMPLATE_NAME_MAX, normalizeTemplateName } from "../lib/templateName";
 import { Modal } from "../components/ui/Modal";
 import { Select } from "../components/ui/Select";
 import {
@@ -401,6 +402,9 @@ function TemplateSettingsModal({
   const folders = useFolders();
   const update = useUpdateTemplate();
   const upload = useUploadAsset();
+  const [name, setName] = useState(template.name);
+  const [description, setDescription] = useState(template.description ?? "");
+  const normalizedName = normalizeTemplateName(name);
   const [folderId, setFolderId] = useState<number | "">(template.folder_id ?? "");
   const [shared, setShared] = useState(template.is_shared);
   const [featuredId, setFeaturedId] = useState<number | null>(template.featured_asset_id);
@@ -419,12 +423,15 @@ function TemplateSettingsModal({
             {t("common.cancel")}
           </Button>
           <Button
-            disabled={update.isPending}
+            disabled={update.isPending || normalizedName === null}
             onClick={() =>
+              normalizedName !== null &&
               update.mutate(
                 {
                   id: template.id,
                   patch: {
+                    name: normalizedName,
+                    description: description.trim(),
                     folder_id: folderId === "" ? null : folderId,
                     is_shared: shared,
                     featured_asset_id: featuredId,
@@ -440,6 +447,25 @@ function TemplateSettingsModal({
       }
     >
       <div className="space-y-4">
+        <Input
+          label={t("templates.name")}
+          value={name}
+          maxLength={TEMPLATE_NAME_MAX}
+          onChange={(e) => setName(e.target.value)}
+          error={normalizedName === null ? t("templates.nameRequired") : undefined}
+        />
+        <div>
+          <label className="mb-1 block text-sm font-medium text-slate-200">
+            {t("templates.description")}
+          </label>
+          <textarea
+            value={description}
+            rows={2}
+            maxLength={1000}
+            onChange={(e) => setDescription(e.target.value)}
+            className="block w-full resize-y rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          />
+        </div>
         <Select
           label={t("folders.moveTo")}
           value={folderId}

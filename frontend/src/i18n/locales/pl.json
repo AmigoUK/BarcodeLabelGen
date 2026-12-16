@@ -121,6 +121,8 @@
     }
   },
   "templates": {
+    "description": "Opis (opcjonalnie)",
+    "nameRequired": "Podaj nazwę (1–200 znaków).",
     "new": "Nowy szablon",
     "name": "Nazwa szablonu",
     "format": "Format etykiety",
@@ -167,6 +169,8 @@
     "featuredHint": "Obrazek podglądowy pokazywany na kafelku listy i w Bibliotece (PNG/JPG/SVG, maks 5 MB)."
   },
   "editor": {
+    "renameHint": "Kliknij, aby zmienić nazwę szablonu",
+    "renameFailed": "Nie udało się zmienić nazwy",
     "add": "Dodaj",
     "text": "Tekst",
     "rect": "Prostokąt",

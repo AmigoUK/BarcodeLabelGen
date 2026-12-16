@@ -4,6 +4,7 @@ import { Button } from "../components/ui/Button";
 import { downloadPdfBlob, useGeneratePdf } from "../hooks/useGeneratePdf";
 import { type TemplateDetail, exportTemplateToFile } from "../hooks/useTemplates";
 import { useEditorStore } from "./store";
+import { TemplateNameEditor } from "./TemplateNameEditor";
 
 type Props = {
   template: TemplateDetail;
@@ -73,7 +74,9 @@ export function Toolbar({
           ← {t("nav.templates")}
         </Link>
         <span className="text-slate-700">|</span>
-        <h2 className="text-sm font-semibold text-slate-100">{template.name}</h2>
+        <h2 className="min-w-0">
+          <TemplateNameEditor templateId={template.id} name={template.name} />
+        </h2>
         <span className="text-xs text-slate-500">v{template.version}</span>
         {dirty && (
           <span className="rounded bg-amber-900/40 px-2 py-0.5 text-xs text-amber-300">
