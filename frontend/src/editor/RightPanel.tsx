@@ -12,6 +12,13 @@ import {
   maxPanelWidth,
   savePanelWidth,
 } from "./panelWidth";
+import {
+  type FormatCommand,
+  FormatToolbar,
+  type PendingFormat,
+  RichTextField,
+} from "./RichTextField";
+import { clampSelection, convertToRich } from "./richDom";
 import { useEditorStore } from "./store";
 import type {
   BarcodeObject,
@@ -76,6 +83,7 @@ function PlaceholderChips({ value, label }: { value: string; label: string }) {
 }
 
 const KEY_STEP = 16;
+const NO_FORMAT = { bold: false, italic: false, underline: false, heading: false };
 
 function storage(): Storage | null {
   try {
@@ -298,18 +306,58 @@ function CommonProps({
 
 function TextProps({ obj, update }: { obj: TextObject; update: (p: Partial<TextObject>) => void }) {
   const { t } = useTranslation();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [pending, setPending] = useState<PendingFormat | null>(null);
+  // First B/I/U/H on a plain object: convert it to rich, then re-apply the
+  // command to the same selection inside the rich editor.
+  const convertAndApply = (cmd: FormatCommand) => {
+    const ta = textareaRef.current;
+    const [start, end] = clampSelection(
+      obj.text.length,
+      ta?.selectionStart ?? 0,
+      ta?.selectionEnd ?? obj.text.length,
+    );
+    update(convertToRich(obj));
+    setPending({ cmd, start, end });
+  };
   return (
     <div className="space-y-3 border-t border-slate-800 pt-3">
       <div>
         <label className="mb-1 block text-sm font-medium text-slate-200">
           {t("editor.textValue")}
         </label>
-        <textarea
-          value={obj.text}
-          rows={6}
-          onChange={(e) => update({ text: e.target.value })}
-          className="block w-full resize-y rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-        />
+        {obj.rich ? (
+          <RichTextField
+            key={obj.id}
+            value={obj.text}
+            onChange={(text) => update({ text })}
+            pending={pending}
+            onPendingDone={() => setPending(null)}
+          />
+        ) : (
+          <>
+            <FormatToolbar active={NO_FORMAT} onCommand={convertAndApply} />
+            <textarea
+              ref={textareaRef}
+              value={obj.text}
+              rows={6}
+              onChange={(e) => update({ text: e.target.value })}
+              className="block w-full resize-y rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            />
+          </>
+        )}
+        <label className="mt-2 flex cursor-pointer items-start gap-2 text-sm text-slate-200">
+          <input
+            type="checkbox"
+            checked={obj.boldAllergens === true}
+            onChange={(e) => update({ boldAllergens: e.target.checked })}
+            className="mt-0.5 h-4 w-4 rounded border-slate-700 bg-slate-900 text-indigo-600"
+          />
+          <span>
+            {t("editor.boldAllergens")}
+            <span className="block text-xs text-slate-500">{t("editor.boldAllergensHint")}</span>
+          </span>
+        </label>
         <p className="mt-1 text-xs text-slate-500">
           {t("editor.dynamicHint", { interpolation: { prefix: "[[", suffix: "]]" } })}
         </p>
@@ -341,24 +389,26 @@ function TextProps({ obj, update }: { obj: TextObject; update: (p: Partial<TextO
         <option value="Georgia, serif">Georgia</option>
         <option value="Courier New, monospace">Courier New</option>
       </Select>
-      <div className="grid grid-cols-2 gap-2">
-        <Select
-          label={t("editor.bold")}
-          value={obj.fontWeight ?? "normal"}
-          onChange={(e) => update({ fontWeight: e.target.value as "normal" | "bold" })}
-        >
-          <option value="normal">{t("editor.normal")}</option>
-          <option value="bold">{t("editor.boldYes")}</option>
-        </Select>
-        <Select
-          label={t("editor.italic")}
-          value={obj.fontStyle ?? "normal"}
-          onChange={(e) => update({ fontStyle: e.target.value as "normal" | "italic" })}
-        >
-          <option value="normal">{t("editor.normal")}</option>
-          <option value="italic">{t("editor.italicYes")}</option>
-        </Select>
-      </div>
+      {!obj.rich && (
+        <div className="grid grid-cols-2 gap-2">
+          <Select
+            label={t("editor.bold")}
+            value={obj.fontWeight ?? "normal"}
+            onChange={(e) => update({ fontWeight: e.target.value as "normal" | "bold" })}
+          >
+            <option value="normal">{t("editor.normal")}</option>
+            <option value="bold">{t("editor.boldYes")}</option>
+          </Select>
+          <Select
+            label={t("editor.italic")}
+            value={obj.fontStyle ?? "normal"}
+            onChange={(e) => update({ fontStyle: e.target.value as "normal" | "italic" })}
+          >
+            <option value="normal">{t("editor.normal")}</option>
+            <option value="italic">{t("editor.italicYes")}</option>
+          </Select>
+        </div>
+      )}
       <Select
         label={t("editor.align")}
         value={obj.align ?? "left"}
