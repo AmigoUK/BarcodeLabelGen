@@ -173,7 +173,7 @@ export function RightPanel() {
   return (
     <aside
       style={{ width: panel.width }}
-      className="relative shrink-0 space-y-4 overflow-y-auto border-l border-slate-800 bg-slate-950 p-4"
+      className="relative shrink-0 border-l border-slate-800 bg-slate-950"
     >
       <div
         role="separator"
@@ -189,49 +189,51 @@ export function RightPanel() {
           panel.dragging ? "bg-indigo-500/80" : ""
         }`}
       />
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-        {t("editor.properties")}
-      </h3>
+      <div className="h-full space-y-4 overflow-y-auto p-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          {t("editor.properties")}
+        </h3>
 
-      {selectedIds.length === 0 && (
-        <p className="text-sm text-slate-500">{t("editor.selectToEdit")}</p>
-      )}
-      {selectedIds.length >= 2 && (
-        <p className="text-sm text-slate-400">
-          {t("editor.multiSelected", { count: selectedIds.length })}
-        </p>
-      )}
+        {selectedIds.length === 0 && (
+          <p className="text-sm text-slate-500">{t("editor.selectToEdit")}</p>
+        )}
+        {selectedIds.length >= 2 && (
+          <p className="text-sm text-slate-400">
+            {t("editor.multiSelected", { count: selectedIds.length })}
+          </p>
+        )}
 
-      {selected && (
-        <>
-          <LayerProps obj={selected} update={(p) => updateObject(selected.id, p)} />
-          <CommonProps obj={selected} update={(p) => updateObject(selected.id, p)} />
-          {selected.type === "text" && (
-            <TextProps obj={selected} update={(p) => updateObject(selected.id, p)} />
-          )}
-          {selected.type === "rect" && (
-            <RectProps obj={selected} update={(p) => updateObject(selected.id, p)} />
-          )}
-          {selected.type === "image" && (
-            <ImageProps obj={selected} update={(p) => updateObject(selected.id, p)} />
-          )}
-          {selected.type === "line" && (
-            <LineProps obj={selected} update={(p) => updateObject(selected.id, p)} />
-          )}
-          {selected.type === "barcode" && (
-            <BarcodeProps obj={selected} update={(p) => updateObject(selected.id, p)} />
-          )}
-          {selected.type === "table" && (
-            <TableProps obj={selected} update={(p) => updateObject(selected.id, p)} />
-          )}
+        {selected && (
+          <>
+            <LayerProps obj={selected} update={(p) => updateObject(selected.id, p)} />
+            <CommonProps obj={selected} update={(p) => updateObject(selected.id, p)} />
+            {selected.type === "text" && (
+              <TextProps obj={selected} update={(p) => updateObject(selected.id, p)} />
+            )}
+            {selected.type === "rect" && (
+              <RectProps obj={selected} update={(p) => updateObject(selected.id, p)} />
+            )}
+            {selected.type === "image" && (
+              <ImageProps obj={selected} update={(p) => updateObject(selected.id, p)} />
+            )}
+            {selected.type === "line" && (
+              <LineProps obj={selected} update={(p) => updateObject(selected.id, p)} />
+            )}
+            {selected.type === "barcode" && (
+              <BarcodeProps obj={selected} update={(p) => updateObject(selected.id, p)} />
+            )}
+            {selected.type === "table" && (
+              <TableProps obj={selected} update={(p) => updateObject(selected.id, p)} />
+            )}
 
-          <div className="pt-3">
-            <Button variant="danger" className="w-full" onClick={() => deleteObject(selected.id)}>
-              {t("common.delete")}
-            </Button>
-          </div>
-        </>
-      )}
+            <div className="pt-3">
+              <Button variant="danger" className="w-full" onClick={() => deleteObject(selected.id)}>
+                {t("common.delete")}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
     </aside>
   );
 }
