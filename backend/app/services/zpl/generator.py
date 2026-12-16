@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.services.rich_text import rich_text_printer_warning, strip_to_plain
 from app.services.zpl.fonts import family_to_zpl_font
 from app.services.zpl.units import (
     DEFAULT_DPMM,
@@ -83,6 +84,15 @@ def generate_zpl(
 def _emit_object(obj: dict[str, Any], dpmm: int, warnings: list[dict[str, Any]] | None) -> str:
     kind = obj.get("type")
     if kind == "text":
+        if obj.get("rich"):
+            obj = {**obj, "text": strip_to_plain(str(obj.get("text") or ""))}
+            if warnings is not None:
+                warnings.append(
+                    {
+                        "object_id": str(obj.get("id") or ""),
+                        "message": rich_text_printer_warning("ZPL"),
+                    }
+                )
         return _emit_text(obj, dpmm)
     if kind == "barcode":
         return _emit_barcode(obj, dpmm)

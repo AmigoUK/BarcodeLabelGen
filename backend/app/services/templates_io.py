@@ -44,6 +44,7 @@ from app.schemas.template import (
 )
 from app.services import assets as assets_svc
 from app.services import templates as tpl_svc
+from app.services.rich_text import strip_to_plain
 
 _PLACEHOLDER_MARKER = "{{"
 
@@ -204,6 +205,8 @@ def _object_summary(obj: dict[str, Any]) -> ObjectSummary:
     obj_id = str(obj.get("id", ""))
     if kind == "text":
         text = str(obj.get("text", ""))
+        if obj.get("rich"):
+            text = strip_to_plain(text)
         label = f"Text: {text[:40]}{'…' if len(text) > 40 else ''}"
     elif kind == "barcode":
         label = f"Barcode: {obj.get('barcodeType', '?')} ({str(obj.get('data', ''))[:30]})"

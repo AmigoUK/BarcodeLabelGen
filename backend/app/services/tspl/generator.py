@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.services.rich_text import rich_text_printer_warning, strip_to_plain
 from app.services.zpl.units import DEFAULT_DPMM, mm_to_dots
 
 # TSPL built-in bitmap fonts: name -> approx glyph height in dots at
@@ -129,6 +130,15 @@ def generate_tspl(
 def _emit_object(obj: dict[str, Any], dpmm: int, warnings: list[dict[str, Any]] | None) -> str:
     kind = obj.get("type")
     if kind == "text":
+        if obj.get("rich"):
+            obj = {**obj, "text": strip_to_plain(str(obj.get("text") or ""))}
+            if warnings is not None:
+                warnings.append(
+                    {
+                        "object_id": str(obj.get("id") or ""),
+                        "message": rich_text_printer_warning("TSPL"),
+                    }
+                )
         return _emit_text(obj, dpmm, warnings)
     if kind == "barcode":
         return _emit_barcode(obj, dpmm, warnings)

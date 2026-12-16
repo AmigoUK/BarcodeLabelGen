@@ -176,3 +176,11 @@ def apply_emphasis(lines: Sequence[Line], pattern: re.Pattern[str] | None) -> li
             offset += len(run.text)
         out.append(Line(heading=line.heading, runs=_normalize_runs(pieces)))
     return out
+
+
+def rich_text_printer_warning(language: str) -> str:
+    """Warning for printer languages that can't render inline styles yet."""
+    return (
+        "text formatting (bold/italic/underline/heading) is not printed in "
+        f"{language} yet; printed as plain text"
+    )
