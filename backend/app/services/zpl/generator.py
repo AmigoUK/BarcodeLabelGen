@@ -13,6 +13,7 @@ block per data row (see `batch.render_batch_zpl`).
 from __future__ import annotations
 
 import json
+import math
 import re
 from typing import Any
 
@@ -90,7 +91,7 @@ def generate_zpl(
             if message and warnings is not None:
                 warnings.append({"object_id": str(obj.get("id") or ""), "message": message})
         else:
-            field = _emit_object(obj, dpmm, warnings)
+            field = _emit_object(obj, dpmm, warnings, label_width_dots=int(pw) if pw else None)
         if field:
             out.append(field)
 
@@ -108,10 +109,16 @@ def generate_zpl(
 # ------------------------------------------------------------- per object ----
 
 
-def _emit_object(obj: dict[str, Any], dpmm: int, warnings: list[dict[str, Any]] | None) -> str:
+def _emit_object(
+    obj: dict[str, Any],
+    dpmm: int,
+    warnings: list[dict[str, Any]] | None,
+    *,
+    label_width_dots: int | None = None,
+) -> str:
     kind = obj.get("type")
     if kind == "text":
-        return _emit_text(obj, dpmm)
+        return _emit_text(obj, dpmm, label_width_dots)
     if kind == "barcode":
         return _emit_barcode(obj, dpmm)
     if kind == "rect":
@@ -194,7 +201,7 @@ def _raster_field(
     return result
 
 
-def _emit_text(obj: dict[str, Any], dpmm: int) -> str:
+def _emit_text(obj: dict[str, Any], dpmm: int, label_width_dots: int | None = None) -> str:
     zpl_hint = obj.get("zpl") or {}
     parts = [_fo(obj, dpmm, zpl_hint)]
 
@@ -212,19 +219,31 @@ def _emit_text(obj: dict[str, Any], dpmm: int) -> str:
         )
         parts.append(f"^A@{orientation},{h},{w},{token}")
 
+    # Zebra drops CR/LF inside ^FD: line breaks only exist as `\&` within a
+    # field block, so multi-line text always gets a ^FB.
+    text = str(obj.get("text") or "").replace("\r\n", "\n").replace("\r", "\n")
+    multiline = "\n" in text
     fb = zpl_hint.get("fieldBlock")
     width_mm = obj.get("width")
-    if fb or (isinstance(width_mm, int | float) and width_mm > 0):
-        width_dots = mm_to_dots(width_mm or 0, dpmm) if width_mm else 0
+    has_width = isinstance(width_mm, int | float) and width_mm > 0
+    if fb or has_width or multiline:
+        if has_width:
+            width_dots = mm_to_dots(float(width_mm or 0), dpmm)
+        elif label_width_dots:
+            width_dots = max(1, label_width_dots - mm_to_dots(obj.get("x") or 0, dpmm))
+        else:
+            width_dots = 0
         if fb:
             lines = int(fb.get("maxLines") or 1)
             ls = int(fb.get("lineSpacing") or 0)
             just = fb.get("justify") or _ALIGN_TO_JUSTIFY.get(obj.get("align") or "left", "L")
             hi = int(fb.get("hangIndent") or 0)
         else:
-            lines, ls, hi = 1, 0, 0
+            lines = _field_block_lines(text, obj, dpmm, h, w, width_dots)
+            ls, hi = 0, 0
             just = _ALIGN_TO_JUSTIFY.get(obj.get("align") or "left", "L")
         parts.append(f"^FB{width_dots},{lines},{ls},{just},{hi}")
+        text = text.replace("\n", "\\&")
 
     esc = zpl_hint.get("hexEscape")
     if esc:
@@ -235,8 +254,27 @@ def _emit_text(obj: dict[str, Any], dpmm: int) -> str:
     for extra in zpl_hint.get("extra") or []:
         parts.append(str(extra))
 
-    parts.append(f"^FD{obj.get('text') or ''}^FS")
+    parts.append(f"^FD{text}^FS")
     return "".join(parts)
+
+
+def _field_block_lines(
+    text: str, obj: dict[str, Any], dpmm: int, h: int, w: int, width_dots: int
+) -> int:
+    """Max lines for a synthesised ^FB: the box height when it has one,
+    otherwise explicit lines plus a generous wrap estimate (an unused line
+    costs nothing; a missing one makes the printer overprint the last)."""
+    height_mm = obj.get("height")
+    if isinstance(height_mm, int | float) and height_mm > 0 and h > 0:
+        return max(1, min(9999, mm_to_dots(height_mm, dpmm) // h))
+    char_w = max(1.0, 0.6 * w)
+    total = 0
+    for line in text.split("\n"):
+        if width_dots > 0:
+            total += max(1, math.ceil(len(line) * char_w / width_dots))
+        else:
+            total += 1
+    return max(1, min(9999, total))
 
 
 # barcodeType -> factory building the native command from geometry when no

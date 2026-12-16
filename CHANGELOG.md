@@ -27,6 +27,10 @@ _Nothing yet._
   (prints, but is not shown on the canvas).
 
 ### Fixed
+- ZPL: multi-line text printed as one long line (Zebra ignores line breaks
+  inside `^FD`) and text boxes were cut to a single line (`^FB…,1,…`). Line
+  breaks now become `\&` in a field block spanning the box (or to the label
+  edge), with the line count taken from the box height or a wrap estimate.
 - Connector 0.6.1 (Windows, local queue): when the spooler rejects the
   driver's datatype ("The data is invalid."), RAW and XPS_PASS are retried and
   the error names every attempt.
