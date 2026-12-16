@@ -1,0 +1,812 @@
+{
+ "_comment": "Shared rich-text vectors: run by backend/tests/test_rich_text.py and frontend/src/lib/richText.test.ts. Expected markup is canonical serialize() output.",
+ "parse": [
+  {
+   "markup": "plain text",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "plain text",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "",
+   "lines": [
+    {
+     "heading": false,
+     "runs": []
+    }
+   ]
+  },
+  {
+   "markup": "a\nb",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "a",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    },
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "b",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "a\n\nb",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "a",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    },
+    {
+     "heading": false,
+     "runs": []
+    },
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "b",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "x <b>bold</b> y",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "x ",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": "bold",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": " y",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<b><i>bi</i></b>",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "bi",
+       "bold": true,
+       "italic": true,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<i><b>bi</b></i>",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "bi",
+       "bold": true,
+       "italic": true,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<u>under</u>",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "under",
+       "bold": false,
+       "italic": false,
+       "underline": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<b>a<i>b</i>c</b>",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "a",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": "b",
+       "bold": true,
+       "italic": true,
+       "underline": false
+      },
+      {
+       "text": "c",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<b>open to end",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "open to end",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<b>first\nsecond",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "first",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    },
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "second",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "stray </b> close",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "stray  close",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<x>unknown</x>",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "<x>unknown</x>",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "&lt;2% &amp; &gt;",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "<2% & >",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "&foo; &amp",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "&foo; &amp",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<h>Title</h>",
+   "lines": [
+    {
+     "heading": true,
+     "runs": [
+      {
+       "text": "Title",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<h>Ti<b>tl</b>e</h>\nbody",
+   "lines": [
+    {
+     "heading": true,
+     "runs": [
+      {
+       "text": "Ti",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": "tl",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": "e",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    },
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "body",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<h>unclosed heading",
+   "lines": [
+    {
+     "heading": true,
+     "runs": [
+      {
+       "text": "unclosed heading",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "text <h>not</h> heading",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "text <h>not</h> heading",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<b>a</b><b>b</b>",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "ab",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<b></b>",
+   "lines": [
+    {
+     "heading": false,
+     "runs": []
+    }
+   ]
+  },
+  {
+   "markup": "<B>upper</B>",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "<B>upper</B>",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "{{sklad}} <b>{{name}}</b>",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "{{sklad}} ",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": "{{name}}",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "markup": "<b><b>double</b> still</b> no",
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "double still",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": " no",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "serialize": [
+  {
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "x ",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": "bold",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": " y",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ],
+   "markup": "x <b>bold</b> y"
+  },
+  {
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "bi",
+       "bold": true,
+       "italic": true,
+       "underline": true
+      }
+     ]
+    }
+   ],
+   "markup": "<b><i><u>bi</u></i></b>"
+  },
+  {
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "iu",
+       "bold": false,
+       "italic": true,
+       "underline": true
+      }
+     ]
+    }
+   ],
+   "markup": "<i><u>iu</u></i>"
+  },
+  {
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "a",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": "b",
+       "bold": true,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ],
+   "markup": "<b>ab</b>"
+  },
+  {
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      },
+      {
+       "text": "x",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ],
+   "markup": "x"
+  },
+  {
+   "lines": [
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "<2% & >",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ],
+   "markup": "&lt;2% &amp; &gt;"
+  },
+  {
+   "lines": [
+    {
+     "heading": true,
+     "runs": [
+      {
+       "text": "T",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    },
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "b",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ],
+   "markup": "<h>T</h>\nb"
+  },
+  {
+   "lines": [
+    {
+     "heading": true,
+     "runs": []
+    }
+   ],
+   "markup": "<h></h>"
+  },
+  {
+   "lines": [
+    {
+     "heading": false,
+     "runs": []
+    },
+    {
+     "heading": false,
+     "runs": [
+      {
+       "text": "a",
+       "bold": false,
+       "italic": false,
+       "underline": false
+      }
+     ]
+    }
+   ],
+   "markup": "\na"
+  }
+ ],
+ "escape": [
+  {
+   "text": "a<b>&c",
+   "escaped": "a&lt;b&gt;&amp;c"
+  },
+  {
+   "text": "plain",
+   "escaped": "plain"
+  },
+  {
+   "text": "&amp;",
+   "escaped": "&amp;amp;"
+  },
+  {
+   "text": "",
+   "escaped": ""
+  }
+ ],
+ "strip": [
+  {
+   "markup": "<h>Bread</h>\nFlour <b>milk</b> &amp; salt",
+   "plain": "Bread\nFlour milk & salt"
+  },
+  {
+   "markup": "<x>keep</x>",
+   "plain": "<x>keep</x>"
+  },
+  {
+   "markup": "",
+   "plain": ""
+  },
+  {
+   "markup": "a<i>b</i>c",
+   "plain": "abc"
+  }
+ ],
+ "emphasis": [
+  {
+   "markup": "Wheat flour, MILK, eggs, nutmeg",
+   "forms": [
+    "wheat",
+    "milk",
+    "eggs",
+    "egg"
+   ],
+   "expected": "<b>Wheat</b> flour, <b>MILK</b>, <b>eggs</b>, nutmeg"
+  },
+  {
+   "markup": "goats oats",
+   "forms": [
+    "oats",
+    "oat"
+   ],
+   "expected": "goats <b>oats</b>"
+  },
+  {
+   "markup": "(milk)",
+   "forms": [
+    "milk"
+   ],
+   "expected": "(<b>milk</b>)"
+  },
+  {
+   "markup": "sesame seeds, sesame",
+   "forms": [
+    "sesame",
+    "sesame seeds"
+   ],
+   "expected": "<b>sesame seeds</b>, <b>sesame</b>"
+  },
+  {
+   "markup": "brazil  nuts",
+   "forms": [
+    "brazil nuts"
+   ],
+   "expected": "<b>brazil  nuts</b>"
+  },
+  {
+   "markup": "<i>mi</i>lk",
+   "forms": [
+    "milk"
+   ],
+   "expected": "<b><i>mi</i></b><b>lk</b>"
+  },
+  {
+   "markup": "<b>milk</b> and milk",
+   "forms": [
+    "milk"
+   ],
+   "expected": "<b>milk</b> and <b>milk</b>"
+  },
+  {
+   "markup": "Allergens in BOLD",
+   "forms": [
+    "bold"
+   ],
+   "expected": "Allergens in <b>BOLD</b>"
+  },
+  {
+   "markup": "milk",
+   "forms": [],
+   "expected": "milk"
+  },
+  {
+   "markup": "mąka pszenna, pszenną",
+   "forms": [
+    "pszenna"
+   ],
+   "expected": "mąka <b>pszenna</b>, pszenną"
+  },
+  {
+   "markup": "żmilk milk2 milk_powder egg-free",
+   "forms": [
+    "milk",
+    "egg"
+   ],
+   "expected": "żmilk milk2 <b>milk</b>_powder <b>egg</b>-free"
+  },
+  {
+   "markup": "<h>Milk bread</h>\nmilk",
+   "forms": [
+    "milk"
+   ],
+   "expected": "<h><b>Milk</b> bread</h>\n<b>milk</b>"
+  },
+  {
+   "markup": "<u>whey protein</u>",
+   "forms": [
+    "whey"
+   ],
+   "expected": "<b><u>whey</u></b><u> protein</u>"
+  },
+  {
+   "markup": "Contains: SOY, soya; Soybeans.",
+   "forms": [
+    "soy",
+    "soya",
+    "soybeans"
+   ],
+   "expected": "Contains: <b>SOY</b>, <b>soya</b>; <b>Soybeans</b>."
+  },
+  {
+   "markup": "&lt;milk&gt;",
+   "forms": [
+    "milk"
+   ],
+   "expected": "&lt;<b>milk</b>&gt;"
+  },
+  {
+   "markup": "milk",
+   "forms": [
+    "mi.k"
+   ],
+   "expected": "milk"
+  },
+  {
+   "markup": "",
+   "forms": [
+    "milk"
+   ],
+   "expected": ""
+  }
+ ]
+}
