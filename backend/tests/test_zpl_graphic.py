@@ -9,7 +9,7 @@ from app.services.zpl.graphic import decode_gfa, encode_gfa
 
 
 def _checker(w: int, h: int) -> Image.Image:
-    img = Image.new("1", (w, h), 1)  # 1 = white
+    img = Image.new("1", (w, h), 255)  # white
     for y in range(h):
         for x in range(w):
             if (x + y) % 3 == 0:
@@ -23,8 +23,8 @@ def test_round_trip_is_pixel_exact() -> None:
     back = decode_gfa(cmd)
     # ^GFA carries bytes per row, not pixel width: rows come back padded.
     assert back.size == (40, 11)
-    assert list(back.crop((0, 0, 37, 11)).getdata()) == list(img.getdata())
-    assert all(v == 255 for v in back.crop((37, 0, 40, 11)).getdata())
+    assert back.crop((0, 0, 37, 11)).convert("L").tobytes() == img.convert("L").tobytes()
+    assert set(back.crop((37, 0, 40, 11)).convert("L").tobytes()) == {255}
 
 
 def test_header_totals() -> None:
@@ -37,7 +37,7 @@ def test_header_totals() -> None:
 
 
 def test_black_pixel_sets_bit() -> None:
-    img = Image.new("1", (8, 1), 1)
+    img = Image.new("1", (8, 1), 255)
     img.putpixel((0, 0), 0)
     cmd = encode_gfa(img)
     back = decode_gfa(cmd)
