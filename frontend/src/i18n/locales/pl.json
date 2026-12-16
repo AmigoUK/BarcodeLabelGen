@@ -453,7 +453,7 @@
   "print": {
     "title": "Drukuj przez konektor",
     "button": "Drukuj",
-    "tooltip": "Wyślij etykietę (ZPL) do drukarki przez lokalny konektor",
+    "tooltip": "Wyślij etykietę do drukarki etykiet (ZPL, TPCL, TSPL) przez lokalny konektor",
     "device": "Urządzenie (konektor)",
     "printer": "Drukarka",
     "printerPlaceholder": "np. Zebra-1",

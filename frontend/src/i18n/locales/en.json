@@ -453,7 +453,7 @@
   "print": {
     "title": "Print via connector",
     "button": "Print",
-    "tooltip": "Send the label (ZPL) to a printer through the local connector",
+    "tooltip": "Send the label to a label printer (ZPL, TPCL, TSPL) through the local connector",
     "device": "Device (connector)",
     "printer": "Printer",
     "printerPlaceholder": "e.g. Zebra-1",
