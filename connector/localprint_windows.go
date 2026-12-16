@@ -75,3 +75,20 @@ func printLocal(queue, zpl string, copies int) error {
 	}
 	return nil
 }
+
+// printerDrivers looks up each queue's driver name (diagnostics only; a
+// failure just leaves that queue without a driver).
+func printerDrivers(names []string) map[string]string {
+	out := make(map[string]string, len(names))
+	for _, n := range names {
+		p, err := winprinter.Open(n)
+		if err != nil {
+			continue
+		}
+		if di, err := p.DriverInfo(); err == nil && di != nil {
+			out[n] = di.Name
+		}
+		_ = p.Close()
+	}
+	return out
+}

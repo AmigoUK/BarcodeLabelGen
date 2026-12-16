@@ -19,6 +19,9 @@ type Printer struct {
 	Port int    `yaml:"port" json:"port"`
 	// Kind is computed, never read from YAML: network | file | local.
 	Kind string `yaml:"-" json:"kind"`
+	// Driver is the OS driver name of a local queue (Windows), reported for
+	// print diagnostics only.
+	Driver string `yaml:"-" json:"driver,omitempty"`
 }
 
 const (

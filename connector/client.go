@@ -83,6 +83,6 @@ func (c *Client) ReportStatus(jobID int, status, errMsg string) error {
 }
 
 func (c *Client) ReportState(version string, printers []Printer) error {
-	body := map[string]any{"agent_version": version, "printers": printers}
+	body := map[string]any{"agent_version": version, "platform": platform(), "printers": printers}
 	return c.do(http.MethodPost, "/api/agent/state", body, nil)
 }

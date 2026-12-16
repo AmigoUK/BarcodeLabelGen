@@ -85,3 +85,24 @@ func TestStartRawDocAutoSucceeds(t *testing.T) {
 		t.Fatalf("dt=%q err=%v tried=%v", dt, err, f.tried)
 	}
 }
+
+func TestWithDriversAnnotatesLocalQueuesOnly(t *testing.T) {
+	in := []Printer{
+		{Name: "LAN", Host: "10.0.0.5", Port: 9100, Kind: KindNetwork},
+		{Name: "ZDesigner GK420d", Port: 9100, Kind: KindLocal},
+		{Name: "Other", Port: 9100, Kind: KindLocal},
+	}
+	got := withDrivers(in, map[string]string{"ZDesigner GK420d": "ZDesigner GK420d", "LAN": "x"})
+	if got[0].Driver != "" || got[1].Driver != "ZDesigner GK420d" || got[2].Driver != "" {
+		t.Fatalf("got %+v", got)
+	}
+	if in[1].Driver != "" {
+		t.Fatal("input mutated")
+	}
+}
+
+func TestPlatformString(t *testing.T) {
+	if p := platform(); !strings.Contains(p, "/") {
+		t.Fatalf("platform() = %q", p)
+	}
+}

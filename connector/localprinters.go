@@ -16,8 +16,32 @@ const (
 // LocalPrinters is a concurrency-safe cache of system print queue names,
 // refreshed by a ticker in main and read by the heartbeat + job resolution.
 type LocalPrinters struct {
-	mu    sync.Mutex
-	names []string
+	mu      sync.Mutex
+	names   []string
+	drivers map[string]string
+}
+
+// Drivers returns the driver name per discovered queue (Windows only;
+// empty elsewhere) — diagnostics, never used for printing.
+func (l *LocalPrinters) Drivers() map[string]string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	out := make(map[string]string, len(l.drivers))
+	for k, v := range l.drivers {
+		out[k] = v
+	}
+	return out
+}
+
+// withDrivers returns a copy of printers with Driver set on local queues.
+func withDrivers(printers []Printer, drivers map[string]string) []Printer {
+	out := append([]Printer(nil), printers...)
+	for i := range out {
+		if out[i].Kind == KindLocal {
+			out[i].Driver = drivers[out[i].Name]
+		}
+	}
+	return out
 }
 
 func (l *LocalPrinters) set(names []string) {
@@ -103,6 +127,10 @@ func (l *LocalPrinters) Refresh() error {
 	if err != nil {
 		return err
 	}
+	drivers := printerDrivers(names)
 	l.set(names)
+	l.mu.Lock()
+	l.drivers = drivers
+	l.mu.Unlock()
 	return nil
 }

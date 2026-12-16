@@ -68,3 +68,6 @@ func printLocal(queue, zpl string, copies int) error {
 	}
 	return nil
 }
+
+// printerDrivers is Windows-only diagnostics; CUPS queues report none.
+func printerDrivers(_ []string) map[string]string { return nil }

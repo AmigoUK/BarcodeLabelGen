@@ -91,7 +91,7 @@ func main() {
 	}
 
 	heartbeat := func() {
-		if err := client.ReportState(Version, mergedPrinters(cfg, local.Snapshot())); err != nil {
+		if err := client.ReportState(Version, withDrivers(mergedPrinters(cfg, local.Snapshot()), local.Drivers())); err != nil {
 			log.Printf("heartbeat failed: %v", err)
 		}
 	}
