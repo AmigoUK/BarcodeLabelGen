@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.28.0] — 2026-12-16
+
+### Added
+- Print diagnostics: **🩺 Diagnostics — copy log** in the print dialog (failed
+  job, also the local fast path) and per device on the Devices page. Copies a
+  plain-text report (app/connector versions, platform, printers with kind /
+  address / Windows driver, job status / error / timestamps, payload facts, the
+  ZPL with graphic data elided, last 10 jobs, browser). Shown in a text box when
+  the clipboard is unavailable. `GET /api/devices/<id>/diagnostics[?job_id=]`.
+- Connector 0.7.0 reports its platform (`windows/amd64` …) and the Windows
+  driver name of each local queue (heartbeat and local API). Migration 0014
+  adds `devices.agent_platform`.
+
 ## [0.27.0] — 2026-12-16
 
 ### Added
@@ -634,7 +647,8 @@ _Nothing yet._
   label formats, dataset upload (CSV/XLSX/SQLite) with `{{column}}`
   mail-merge, and PDF single-label + batch generation via ReportLab.
 
-[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.24.0...v0.25.0

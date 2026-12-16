@@ -392,6 +392,10 @@ Zamiast pobierać plik `.zpl`, możesz drukować **prosto z edytora** przyciskie
 
 Placeholdery daty są obliczane w momencie druku; placeholdery kolumn zostają w kodzie (druk pojedynczej etykiety, nie serii).
 
+### Diagnostyka druku — kopiuj log
+
+Gdy wydruk się nie uda, w oknie druku pojawia się przycisk **🩺 Diagnostyka — kopiuj log**. Ten sam przycisk jest przy każdym urządzeniu w **Urządzeniach**. Kliknięcie kopiuje do schowka raport tekstowy, który można wkleić w rozmowie ze wsparciem. Raport zawiera wersję aplikacji i connectora, system komputera, listę drukarek (typ, adres, sterownik Windows), status i komunikat błędu zadania, opis danych (liczba etykiet, grafiki, `^PQ`, kodowanie), sam kod ZPL (z pominiętymi danymi grafik), 10 ostatnich zadań i przeglądarkę. Nie zawiera tokenu urządzenia. Jeśli przeglądarka nie pozwoli skopiować automatycznie (np. strona po zwykłym `http://` w sieci lokalnej), raport pokaże się w polu tekstowym — zaznacz go i skopiuj ręcznie.
+
 ### Wirtualna drukarka — przejmij etykiety z innych programów
 
 Konektor potrafi też działać **w drugą stronę**: udaje drukarkę sieciową, a wszystko, co inne aplikacje (ERP, Word, stary program magazynowy) na nią wydrukują, trafia do **Inboxa** na stronie **Urządzenia**.

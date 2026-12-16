@@ -536,5 +536,11 @@
     "warnings": "Ostrzeżenia ({{count}})",
     "embedFallback": "Twoja przeglądarka nie potrafi osadzić PDF.",
     "openInTab": "Otwórz w nowej karcie"
+  },
+  "diagnostics": {
+    "copy": "Diagnostyka — kopiuj log",
+    "copied": "Skopiowano do schowka — wklej w rozmowie ze wsparciem.",
+    "manual": "Nie udało się skopiować automatycznie — zaznacz tekst poniżej i skopiuj (Ctrl+C).",
+    "error": "Nie udało się pobrać diagnostyki."
   }
 }

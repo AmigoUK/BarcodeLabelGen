@@ -22,12 +22,16 @@ export type DevicePrinter = {
   port: number;
   /** F39: "local" = a queue discovered on the connector's computer. */
   kind?: "network" | "file" | "local";
+  /** Windows driver name of a local queue (diagnostics). */
+  driver?: string;
 };
 
 export type Device = {
   id: number;
   name: string;
   agent_version: string | null;
+  /** Connector GOOS/GOARCH, e.g. "windows/amd64". */
+  agent_platform?: string | null;
   printers: DevicePrinter[];
   last_seen_at: string | null;
   created_at: string;

@@ -7,6 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { CopyDiagnostics } from "../components/CopyDiagnostics";
+import { buildLocalReport, fetchDeviceReport, withClientSection } from "../lib/printDiagnostics";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Modal } from "../components/ui/Modal";
@@ -47,6 +49,12 @@ export function PrintModal({ open, onClose, canvas }: Props) {
   const [dpi, setDpi] = useState(203);
   const [watchedJobId, setWatchedJobId] = useState<number | null>(null);
   const [localOutcome, setLocalOutcome] = useState<"done" | string | null>(null);
+  // What the local fast path sent (for the diagnostics report).
+  const [localSent, setLocalSent] = useState<{
+    zpl: string;
+    printer: string;
+    copies: number;
+  } | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // F21 fast path: is a connector running on THIS machine? Probe once per
@@ -113,6 +121,7 @@ export function PrintModal({ open, onClose, canvas }: Props) {
       const { zpl } = await generateZpl.mutateAsync({ canvas_data: canvas, dpi });
       if (deviceId === LOCAL) {
         // Fast path: straight to the loopback agent, no server round-trip.
+        setLocalSent({ zpl, printer: printer.trim(), copies });
         try {
           await printLocal(printer.trim(), zpl, copies);
           setLocalOutcome("done");
@@ -154,6 +163,23 @@ export function PrintModal({ open, onClose, canvas }: Props) {
           <div className="space-y-1 text-sm text-rose-300">
             <p>✗ {t("print.failed")}</p>
             <code className="block rounded bg-slate-950 p-2 text-xs">{localOutcome}</code>
+            <CopyDiagnostics
+              getReport={async () => {
+                const status = localAgent.data;
+                const printers = await fetchLocalPrinters().catch(() => localPrinters.data ?? []);
+                return withClientSection(
+                  buildLocalReport({
+                    error: localOutcome,
+                    printer: localSent?.printer ?? printer,
+                    copies: localSent?.copies ?? copies,
+                    zpl: localSent?.zpl ?? "",
+                    agent: status
+                      ? { version: status.version, platform: status.platform, printers }
+                      : null,
+                  }),
+                );
+              }}
+            />
           </div>
         )}
       </Modal>
@@ -184,6 +210,9 @@ export function PrintModal({ open, onClose, canvas }: Props) {
             {watchedJob.error && (
               <code className="block rounded bg-slate-950 p-2 text-xs">{watchedJob.error}</code>
             )}
+            <CopyDiagnostics
+              getReport={() => fetchDeviceReport(watchedJob.device_id, watchedJob.id)}
+            />
           </div>
         )}
       </Modal>

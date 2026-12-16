@@ -536,5 +536,11 @@
     "warnings": "Warnings ({{count}})",
     "embedFallback": "Your browser can't embed PDFs.",
     "openInTab": "Open in a new tab"
+  },
+  "diagnostics": {
+    "copy": "Diagnostics — copy log",
+    "copied": "Copied to the clipboard — paste it into your support conversation.",
+    "manual": "Couldn't copy automatically — select the text below and copy it (Ctrl+C).",
+    "error": "Couldn't load the diagnostics."
   }
 }

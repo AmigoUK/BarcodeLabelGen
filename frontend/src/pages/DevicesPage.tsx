@@ -7,6 +7,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { CopyDiagnostics } from "../components/CopyDiagnostics";
+import { fetchDeviceReport } from "../lib/printDiagnostics";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Modal } from "../components/ui/Modal";
@@ -101,7 +103,8 @@ export function DevicesPage() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="space-y-1 px-4 py-3 text-right">
+                    <CopyDiagnostics getReport={() => fetchDeviceReport(d.id)} />
                     <Button
                       variant="ghost"
                       onClick={() => {

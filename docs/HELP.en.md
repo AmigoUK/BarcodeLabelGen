@@ -392,6 +392,10 @@ Instead of downloading a `.zpl` file, you can print **straight from the editor**
 
 Date placeholders are calculated at print time; column placeholders stay in the code (this prints a single label, not a series).
 
+### Print diagnostics — copy log
+
+When a print fails, the print dialog shows **🩺 Diagnostics — copy log**; the same button sits next to every device on the **Devices** page. It copies a plain-text report to paste into a support conversation: app and connector versions, the computer's platform, printers (kind, address, Windows driver), the job's status and error, payload facts (labels, graphics, `^PQ`, encoding), the ZPL itself (graphic data elided), the last 10 jobs and the browser. It never contains the device token. If the browser won't copy automatically (e.g. a plain `http://` LAN page), the report appears in a text box — select it and copy by hand.
+
 ### Virtual printer — capture labels from other programs
 
 The connector can also work **the other way round**: it pretends to be a network printer, and anything other applications (an ERP, Word, a legacy warehouse program) print to it lands in the **Inbox** on the **Devices** page.

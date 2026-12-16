@@ -14,6 +14,7 @@ const PROBE_TIMEOUT_MS = 1500;
 export type LocalAgentStatus = {
   agent: string;
   version: string;
+  platform?: string;
   printers: string[];
   last_poll_ok: boolean;
 };
@@ -24,6 +25,7 @@ export type LocalPrinter = {
   port: number;
   /** F39: "local" = a queue discovered on the connector's computer. */
   kind?: "network" | "file" | "local";
+  driver?: string;
 };
 
 async function agentFetch<T>(path: string, init?: RequestInit): Promise<T> {
