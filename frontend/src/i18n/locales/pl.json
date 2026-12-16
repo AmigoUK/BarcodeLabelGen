@@ -203,6 +203,7 @@
     "includeInPdf": "Drukuj w PDF",
     "background": "Tło (referencja)",
     "backgroundHint": "Wgrywa obraz jako zablokowane tło — widoczne tylko w edytorze, nie trafia do PDF.",
+    "resizePanel": "Zmień szerokość panelu (dwuklik: domyślna)",
     "textValue": "Treść",
     "fontFamily": "Czcionka",
     "fontSizeMm": "Rozmiar (mm)",

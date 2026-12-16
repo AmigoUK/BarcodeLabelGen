@@ -1,8 +1,17 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "../components/ui/Input";
 import { Select } from "../components/ui/Select";
 import { Button } from "../components/ui/Button";
 import { evaluateDatePlaceholder } from "../lib/datePlaceholder";
+import {
+  PANEL_MIN,
+  clampPanelWidth,
+  loadPanelWidth,
+  maxPanelWidth,
+  savePanelWidth,
+} from "./panelWidth";
 import { useEditorStore } from "./store";
 import type {
   BarcodeObject,
@@ -66,6 +75,83 @@ function PlaceholderChips({ value, label }: { value: string; label: string }) {
   );
 }
 
+const KEY_STEP = 16;
+
+function storage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Width state for the right panel: persisted, re-clamped on window resize,
+ *  driven by a pointer drag or the keyboard on the separator. */
+function useResizablePanel() {
+  const [width, setWidth] = useState(() => loadPanelWidth(storage(), window.innerWidth));
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ startX: number; startWidth: number } | null>(null);
+  const widthRef = useRef(width);
+  widthRef.current = width;
+
+  useEffect(() => {
+    const onResize = () => setWidth((w) => clampPanelWidth(w, window.innerWidth));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const commit = useCallback((w: number) => {
+    const next = clampPanelWidth(w, window.innerWidth);
+    setWidth(next);
+    savePanelWidth(storage(), next);
+  }, []);
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { startX: e.clientX, startWidth: widthRef.current };
+    setDragging(true);
+    document.body.style.userSelect = "none";
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    // Handle sits on the panel's LEFT edge: moving left widens the panel.
+    const w = drag.current.startWidth + (drag.current.startX - e.clientX);
+    setWidth(clampPanelWidth(w, window.innerWidth));
+  };
+  const endDrag = (e: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    drag.current = null;
+    setDragging(false);
+    document.body.style.userSelect = "";
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    savePanelWidth(storage(), widthRef.current);
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowLeft") commit(widthRef.current + KEY_STEP);
+    else if (e.key === "ArrowRight") commit(widthRef.current - KEY_STEP);
+    else if (e.key === "Home") commit(PANEL_MIN);
+    else return;
+    e.preventDefault();
+  };
+
+  return {
+    width,
+    dragging,
+    handleProps: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: endDrag,
+      onPointerCancel: endDrag,
+      onKeyDown,
+      onDoubleClick: () => commit(PANEL_MIN),
+    },
+  };
+}
+
 export function RightPanel() {
   const { t } = useTranslation();
   const canvas = useEditorStore((s) => s.canvas);
@@ -82,8 +168,27 @@ export function RightPanel() {
       ? (canvas?.objects.find((o) => o.id === selectedIds[0]) ?? null)
       : null;
 
+  const panel = useResizablePanel();
+
   return (
-    <aside className="w-72 shrink-0 space-y-4 overflow-y-auto border-l border-slate-800 bg-slate-950 p-4">
+    <aside
+      style={{ width: panel.width }}
+      className="relative shrink-0 space-y-4 overflow-y-auto border-l border-slate-800 bg-slate-950 p-4"
+    >
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={t("editor.resizePanel")}
+        title={t("editor.resizePanel")}
+        aria-valuemin={PANEL_MIN}
+        aria-valuemax={maxPanelWidth(window.innerWidth)}
+        aria-valuenow={panel.width}
+        tabIndex={0}
+        {...panel.handleProps}
+        className={`absolute inset-y-0 left-0 z-10 w-1.5 cursor-col-resize touch-none transition-colors hover:bg-indigo-500/60 focus:bg-indigo-500/60 focus:outline-none ${
+          panel.dragging ? "bg-indigo-500/80" : ""
+        }`}
+      />
       <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
         {t("editor.properties")}
       </h3>
@@ -199,9 +304,9 @@ function TextProps({ obj, update }: { obj: TextObject; update: (p: Partial<TextO
         </label>
         <textarea
           value={obj.text}
-          rows={3}
+          rows={6}
           onChange={(e) => update({ text: e.target.value })}
-          className="block w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          className="block w-full resize-y rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400"
         />
         <p className="mt-1 text-xs text-slate-500">
           {t("editor.dynamicHint", { interpolation: { prefix: "[[", suffix: "]]" } })}

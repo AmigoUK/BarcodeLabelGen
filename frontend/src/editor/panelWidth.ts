@@ -18,10 +18,7 @@ export function clampPanelWidth(width: number, viewport: number): number {
   return Math.round(Math.min(maxPanelWidth(viewport), Math.max(PANEL_MIN, width)));
 }
 
-export function loadPanelWidth(
-  storage: Pick<Storage, "getItem"> | null,
-  viewport: number,
-): number {
+export function loadPanelWidth(storage: Pick<Storage, "getItem"> | null, viewport: number): number {
   let raw: string | null = null;
   try {
     raw = storage?.getItem(PANEL_STORAGE_KEY) ?? null;

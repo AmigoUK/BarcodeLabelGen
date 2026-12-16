@@ -203,6 +203,7 @@
     "includeInPdf": "Print in PDF",
     "background": "Background (reference)",
     "backgroundHint": "Uploads an image as locked background — visible only in the editor, not in the PDF.",
+    "resizePanel": "Resize panel (double-click: default)",
     "textValue": "Text",
     "fontFamily": "Font",
     "fontSizeMm": "Size (mm)",
