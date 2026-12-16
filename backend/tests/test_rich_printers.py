@@ -97,3 +97,10 @@ def test_batch_rows_rasterise_dataset_values_with_allergens() -> None:
     plain = render_batch_zpl(_canvas(obj), rows[:1]).decode()
     assert _ink(_gfa(blocks[0])) > _ink(_gfa(plain))
     assert "{{sklad}}" not in out and "<eggs>" not in out
+
+
+def test_zpl_oversized_rich_block_is_skipped_with_warning() -> None:
+    warnings: list[dict[str, Any]] = []
+    out = generate_zpl(_canvas({**RICH, "fontSize": 100_000}), warnings=warnings)
+    assert "^GF" not in out
+    assert any(w["object_id"] == "r1" and "too large" in w["message"] for w in warnings)

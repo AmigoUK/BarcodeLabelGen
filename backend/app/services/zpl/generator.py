@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from app.services.rich_raster import rasterize_text
+from app.services.rich_raster import RasterTooLargeError, rasterize_text
 from app.services.zpl.fonts import family_to_zpl_font
 from app.services.zpl.graphic import encode_gfa
 from app.services.zpl.units import (
@@ -95,7 +95,7 @@ def _emit_object(
     kind = obj.get("type")
     if kind == "text":
         if obj.get("rich") or obj.get("boldAllergens"):
-            return _emit_raster_text(obj, dpmm, emphasis)
+            return _emit_raster_text(obj, dpmm, emphasis, warnings)
         return _emit_text(obj, dpmm)
     if kind == "barcode":
         return _emit_barcode(obj, dpmm)
@@ -124,10 +124,25 @@ def _fo(obj: dict[str, Any], dpmm: int, zpl_hint: dict[str, Any]) -> str:
     return f"^FO{x},{y},{int(z)}" if z is not None else f"^FO{x},{y}"
 
 
-def _emit_raster_text(obj: dict[str, Any], dpmm: int, emphasis: re.Pattern[str] | None) -> str:
+def _emit_raster_text(
+    obj: dict[str, Any],
+    dpmm: int,
+    emphasis: re.Pattern[str] | None,
+    warnings: list[dict[str, Any]] | None,
+) -> str:
     """Hybrid printing: a block with inline styles or allergen emphasis is
     drawn server-side (same layout as the PDF) and sent as a graphic."""
-    block = rasterize_text(obj, dpmm, emphasis)
+    try:
+        block = rasterize_text(obj, dpmm, emphasis)
+    except RasterTooLargeError:
+        if warnings is not None:
+            warnings.append(
+                {
+                    "object_id": str(obj.get("id") or ""),
+                    "message": "text block too large to print as an image; skipped",
+                }
+            )
+        return ""
     if block is None:
         return ""
     x, y = max(0, block.x_dots), max(0, block.y_dots)

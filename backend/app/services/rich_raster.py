@@ -31,6 +31,17 @@ _PT_MM = 25.4 / 72  # one PDF point in mm (auto-fit step parity with the PDF)
 
 FontT = ImageFont.FreeTypeFont | ImageFont.ImageFont
 
+# Allocation guards: canvas_data comes from the client, so a block's size must
+# be bounded before Pillow allocates (a 600-dpi A4 page is ~35 MP; real
+# label blocks are well under 1 MP).
+_MAX_FONT_PX = 4000.0
+_MAX_SIDE_PX = 12_000.0
+_MAX_PIXELS = 12_000_000
+
+
+class RasterTooLargeError(ValueError):
+    """The block would need an unreasonably large bitmap."""
+
 
 @dataclass
 class RasterBlock:
@@ -54,7 +65,8 @@ def _positive(value: object) -> float | None:
 def rasterize_text(
     obj: dict[str, Any], dpmm: int, emphasis: re.Pattern[str] | None
 ) -> RasterBlock | None:
-    """Render a text object to a bitmap at `dpmm`; None when nothing is drawn."""
+    """Render a text object to a bitmap at `dpmm`; None when nothing is drawn.
+    Raises `RasterTooLargeError` before allocating an oversized bitmap."""
     lines = rich_lines(obj, emphasis)
     if not any(r.text.strip() for ln in lines for r in ln.runs):
         return None
@@ -86,6 +98,10 @@ def rasterize_text(
         hi = float(obj.get("maxFontSize") or obj.get("fontSize") or 4) * dpmm
         auto_fit = (min(lo, hi), max(lo, hi), 0.5 * _PT_MM * dpmm)
 
+    biggest_font = max(size_px, auto_fit[1] if auto_fit else 0.0)
+    if biggest_font > _MAX_FONT_PX or max(width_px or 0.0, height_px or 0.0) > _MAX_SIDE_PX:
+        raise RasterTooLargeError("text block too large to print")
+
     layout = layout_rich(
         lines,
         font_size=size_px,
@@ -100,6 +116,8 @@ def rasterize_text(
     h = math.ceil(sum(ln.height for ln in layout.lines))
     if w <= 0 or h <= 0:
         return None
+    if w > _MAX_SIDE_PX or h > _MAX_SIDE_PX or w * h > _MAX_PIXELS:
+        raise RasterTooLargeError("text block too large to print")
 
     img = Image.new("L", (w, h), 255)
     draw = ImageDraw.Draw(img)
