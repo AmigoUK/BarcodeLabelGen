@@ -125,7 +125,7 @@ Wszystkie poniższe są w **lewym panelu**, sekcja *Dodaj*.
 
 **Lista słów:** administrator edytuje ją w **Administracja → Alergeny** (grupy, formy słów, „Przywróć domyślne (UK)”).
 
-**Drukarki etykiet (ZPL/TSPL):** formatowanie nie jest jeszcze przenoszone na drukarki — tekst drukuje się bez stylów, a okno druku pokazuje ostrzeżenie. PDF zawiera pełne formatowanie.
+**Drukarki etykiet:** na **Zebrze (ZPL)** blok z formatowaniem albo z włączonym „Pogrubiaj alergeny” drukuje się jako obrazek w rozdzielczości drukarki — wygląda tak samo jak w PDF (nagłówki, pogrubienia, podkreślenia, polskie znaki), także w seriach z datasetu. Zwykłe bloki tekstu, kody i ramki dalej idą natywnie. Uwaga: taki blok po ponownym imporcie pliku `.zpl` wraca jako grafika, nie jako edytowalny tekst. Na **TSPL** formatowanie nie jest jeszcze przenoszone — tekst drukuje się bez stylów, a okno druku pokazuje ostrzeżenie.
 
 **Szerokość prawego panelu:** przeciągnij lewą krawędź panelu; dwuklik przywraca domyślną szerokość.
 

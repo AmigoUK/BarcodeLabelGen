@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.27.0] — 2026-12-16
+
+### Added
+- Zebra (ZPL): text blocks with inline formatting (bold, italic, underline,
+  heading) or with "Bold allergens" print as `^GFA` bitmaps rendered at the
+  printer's density with the PDF's layout and fonts — print modal / connector
+  (LAN, USB), `.zpl` export and dataset series. Z64-compressed (a 70×30 mm
+  block is a few KB). Other objects still print natively.
+
+### Changed
+- ZPL no longer warns that formatting is dropped; TSPL still does (Toshiba
+  TPCL with raster blocks is next).
+
 ## [0.26.0] — 2026-12-16
 
 ### Added
@@ -608,7 +621,8 @@ _Nothing yet._
   label formats, dataset upload (CSV/XLSX/SQLite) with `{{column}}`
   mail-merge, and PDF single-label + batch generation via ReportLab.
 
-[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.23.2...v0.24.0

@@ -125,7 +125,7 @@ Everything below lives in the **left panel**, *Add* section.
 
 **Word list:** an administrator edits it in **Administration → Allergens** (groups, word forms, “Restore UK defaults”).
 
-**Label printers (ZPL/TSPL):** formatting is not sent to printers yet — the text prints without styles and the print dialog shows a warning. The PDF has full formatting.
+**Label printers:** on **Zebra (ZPL)** a block with formatting or with "Bold allergens" on prints as an image at the printer's resolution — it looks the same as the PDF (headings, bold, underline, Polish characters), dataset series included. Plain text blocks, barcodes and boxes still print natively. Note: re-importing the `.zpl` file brings such a block back as a graphic, not editable text. On **TSPL** formatting is not sent yet — the text prints without styles and the print dialog shows a warning.
 
 **Right panel width:** drag the panel's left edge; double-click resets the default width.
 
