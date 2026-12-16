@@ -28,6 +28,7 @@ from app.services.pdf_renderer import (
     _draw_text,
 )
 from app.services.placeholders import evaluate_date_key, is_plain_date_key
+from app.services.rich_text import compile_terms, escape_text
 
 PLACEHOLDER_RE = re.compile(r"\{\{\s*([^}]+?)\s*\}\}")
 
@@ -35,7 +36,7 @@ AssetResolver = Callable[[int], Asset | None]
 ProgressCallback = Callable[[int, int], None]
 
 
-def substitute_string(value: str, row: dict[str, Any]) -> str:
+def substitute_string(value: str, row: dict[str, Any], *, escape: bool = False) -> str:
     """Replace every {{column}} occurrence with row's value (str-cast).
 
     Date placeholders ({{date}}, {{date+14d:DD/MM/YY}}, …) are computed at
@@ -46,8 +47,10 @@ def substitute_string(value: str, row: dict[str, Any]) -> str:
         key = m.group(1).strip()
         computed = evaluate_date_key(key)
         if computed is not None and not (is_plain_date_key(key) and key in row):
-            return computed
-        return "" if key not in row else str(row[key])
+            return escape_text(computed) if escape else computed
+        out = "" if key not in row else str(row[key])
+        # Rich objects hold markup: a value like "Milk <2%" must stay text.
+        return escape_text(out) if escape else out
 
     return PLACEHOLDER_RE.sub(repl, value)
 
@@ -59,7 +62,7 @@ def substitute_object(obj: dict[str, Any], row: dict[str, Any]) -> dict[str, Any
     out = dict(obj)
     kind = out.get("type")
     if kind == "text" and isinstance(out.get("text"), str):
-        out["text"] = substitute_string(out["text"], row)
+        out["text"] = substitute_string(out["text"], row, escape=bool(out.get("rich")))
     elif kind == "barcode" and isinstance(out.get("data"), str):
         out["data"] = substitute_string(out["data"], row)
     elif kind == "table" and isinstance(out.get("cells"), list):
@@ -82,6 +85,7 @@ def render_batch_pdf(
     resolve_asset: AssetResolver | None = None,
     on_progress: ProgressCallback | None = None,
     warnings: list[dict[str, Any]] | None = None,
+    emphasis_forms: list[str] | None = None,
 ) -> bytes:
     """Render one page per row, substituting placeholders. Returns PDF bytes.
 
@@ -89,6 +93,7 @@ def render_batch_pdf(
     index for any text-block that overflowed at its minimum font size.
     """
     base_objects = canvas_data.get("objects") or []
+    emphasis = compile_terms(emphasis_forms or [])
     page_size = (width_mm * mm, height_mm * mm)
 
     buf = io.BytesIO()
@@ -121,7 +126,7 @@ def render_batch_pdf(
             try:
                 kind = substituted.get("type")
                 if kind == "text":
-                    _draw_text(c, substituted, page_h_pt, warnings=row_warnings)
+                    _draw_text(c, substituted, page_h_pt, warnings=row_warnings, emphasis=emphasis)
                 elif kind == "rect":
                     _draw_rect(c, substituted, page_h_pt)
                 elif kind == "line":

@@ -34,6 +34,7 @@ from app.services import jobs as jobs_svc
 from app.services import templates as tpl_svc
 from app.services.batch_render import AssetResolver, render_batch_pdf
 from app.services.datasets import FilterOp
+from app.services.emphasis_terms import all_forms
 from app.services.pdf_renderer import PdfRenderError, render_template_pdf
 from app.services.placeholders import substitute_dates_in_canvas
 
@@ -129,6 +130,7 @@ def generate_pdf() -> ResponseReturnValue:
                 height_mm=float(tpl.height_mm),
                 resolve_asset=_resolve_asset_factory(),
                 warnings=warnings,
+                emphasis_forms=all_forms(session),
             )
         except PdfRenderError as exc:
             return jsonify({"error": "pdf_render_failed", "detail": str(exc)}), 500
@@ -188,6 +190,8 @@ def generate_pdf() -> ResponseReturnValue:
     width_mm = float(tpl.width_mm)
     height_mm = float(tpl.height_mm)
     resolve_asset = _resolve_asset_factory()
+    # Loaded here, in the request — the job thread has no DB session.
+    emphasis_forms = all_forms(get_session())
 
     job_id = jobs_svc.create_job(
         cfg.redis_url,
@@ -208,6 +212,7 @@ def generate_pdf() -> ResponseReturnValue:
             resolve_asset=resolve_asset,
             on_progress=progress_cb,
             warnings=warnings,
+            emphasis_forms=emphasis_forms,
         )
 
     output_filename = f"{job_id}_{_safe_filename(template_name)}.pdf"

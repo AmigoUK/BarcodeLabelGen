@@ -12,6 +12,7 @@ will reuse this same function in a loop over CSV rows.
 from __future__ import annotations
 
 import io
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -31,6 +32,8 @@ from app.services.barcodes import (
     normalize_data,
     render_png,
 )
+from app.services.rich_layout import layout_rich
+from app.services.rich_text import Line, apply_emphasis, compile_terms, escape_text, parse
 
 # Injected by the route layer so this module stays free of Flask/SQLAlchemy.
 AssetResolver = Callable[[int], Asset | None]
@@ -97,6 +100,7 @@ def render_template_pdf(
     height_mm: float,
     resolve_asset: AssetResolver | None = None,
     warnings: list[dict[str, Any]] | None = None,
+    emphasis_forms: list[str] | None = None,
 ) -> bytes:
     """Render `canvas_data` to a single-page PDF and return raw bytes.
 
@@ -111,6 +115,7 @@ def render_template_pdf(
     if not isinstance(canvas_data, dict):
         raise PdfRenderError("canvas_data must be a dict")
     objects = canvas_data.get("objects") or []
+    emphasis = compile_terms(emphasis_forms or [])
 
     buf = io.BytesIO()
     page_size = (width_mm * mm, height_mm * mm)
@@ -131,7 +136,7 @@ def render_template_pdf(
         try:
             kind = obj.get("type")
             if kind == "text":
-                _draw_text(c, obj, page_h_pt, warnings=warnings)
+                _draw_text(c, obj, page_h_pt, warnings=warnings, emphasis=emphasis)
             elif kind == "rect":
                 _draw_rect(c, obj, page_h_pt)
             elif kind == "line":
@@ -271,7 +276,11 @@ def _draw_text(
     page_h_pt: float,
     *,
     warnings: list[dict[str, Any]] | None = None,
+    emphasis: re.Pattern[str] | None = None,
 ) -> None:
+    if obj.get("rich") or obj.get("boldAllergens"):
+        _draw_rich_text(c, obj, page_h_pt, warnings=warnings, emphasis=emphasis)
+        return
     text = str(obj.get("text") or "")
     if not text:
         return
@@ -377,6 +386,121 @@ def _draw_text(
         else:
             c.drawString(x_pt, line_y, line)
 
+    c.restoreState()
+
+
+# ---------- rich text (inline styles + allergen emphasis) ----------
+
+_UNDERLINE_OFFSET = 0.12  # × font size below the baseline
+_UNDERLINE_THICKNESS = 0.06  # × font size
+
+
+def _rich_lines(obj: dict[str, Any], emphasis: re.Pattern[str] | None) -> list[Line]:
+    """Parsed lines for a rich / boldAllergens object. Plain objects' text is
+    escaped first so it is never read as markup. Object-level bold/italic
+    become the base style of every run."""
+    text = str(obj.get("text") or "")
+    lines = parse(text if obj.get("rich") else escape_text(text))
+    base_bold = obj.get("fontWeight") == "bold"
+    base_italic = obj.get("fontStyle") == "italic"
+    if base_bold or base_italic:
+        lines = [
+            Line(
+                heading=ln.heading,
+                runs=tuple(
+                    type(r)(r.text, r.bold or base_bold, r.italic or base_italic, r.underline)
+                    for r in ln.runs
+                ),
+            )
+            for ln in lines
+        ]
+    return apply_emphasis(lines, emphasis if obj.get("boldAllergens") else None)
+
+
+def _draw_rich_text(
+    c: rl_canvas.Canvas,
+    obj: dict[str, Any],
+    page_h_pt: float,
+    *,
+    warnings: list[dict[str, Any]] | None = None,
+    emphasis: re.Pattern[str] | None = None,
+) -> None:
+    lines = _rich_lines(obj, emphasis)
+    if not any(ln.runs for ln in lines):
+        return
+
+    family = obj.get("fontFamily")
+
+    def font_for(bold: bool, italic: bool) -> str:
+        return _resolve_font(
+            {
+                "fontFamily": family,
+                "fontWeight": "bold" if bold else "normal",
+                "fontStyle": "italic" if italic else "normal",
+            }
+        )
+
+    def measure(text: str, bold: bool, italic: bool, size: float) -> float:
+        return float(stringWidth(text, font_for(bold, italic), size))
+
+    x_mm = float(obj.get("x") or 0)
+    y_mm = float(obj.get("y") or 0)
+    font_size_pt = float(obj.get("fontSize") or 4) * mm
+    fill = _hex_to_rgb(obj.get("fill")) or HexColor("#000000")
+    align = str(obj.get("align") or "left")
+    rotation = float(obj.get("rotation") or 0)
+    width_raw, height_raw = obj.get("width"), obj.get("height")
+    width_pt = (
+        float(width_raw) * mm if isinstance(width_raw, int | float) and width_raw > 0 else None
+    )
+    height_pt = (
+        float(height_raw) * mm
+        if width_pt is not None and isinstance(height_raw, int | float) and height_raw > 0
+        else None
+    )
+
+    auto_fit: tuple[float, float, float] | None = None
+    if height_pt is not None and obj.get("autoFit"):
+        lo = float(obj.get("minFontSize") or obj.get("fontSize") or 4) * mm
+        hi = float(obj.get("maxFontSize") or obj.get("fontSize") or 4) * mm
+        auto_fit = (min(lo, hi), max(lo, hi), 0.5)
+
+    layout = layout_rich(
+        lines,
+        font_size=font_size_pt,
+        width=width_pt,
+        height=height_pt,
+        align=align,
+        measure=measure,
+        auto_fit=auto_fit,
+    )
+    if warnings is not None and height_pt is not None and not layout.fits:
+        if auto_fit is not None:
+            msg = f"text didn't fit at minimum font size {auto_fit[0] / mm:.1f} mm; truncated"
+        else:
+            msg = (
+                f"text didn't fit at {font_size_pt / mm:.1f} mm; enable auto-fit or enlarge the box"
+            )
+        warnings.append({"object_id": str(obj.get("id") or ""), "message": msg})
+
+    x_pt = x_mm * mm
+    top_pt = page_h_pt - y_mm * mm
+    c.saveState()
+    c.setFillColor(fill)
+    c.setStrokeColor(fill)
+    if rotation:
+        c.translate(x_pt, top_pt)
+        c.rotate(-rotation)
+        c.translate(-x_pt, -top_pt)
+    for line in layout.lines:
+        baseline = top_pt - line.top - line.size * _ASCENT_RATIO
+        for seg in line.segments:
+            c.setFont(font_for(seg.bold, seg.italic), line.size)
+            c.drawString(x_pt + seg.x, baseline, seg.text)
+            if seg.underline:
+                y_u = baseline - line.size * _UNDERLINE_OFFSET
+                c.setLineWidth(line.size * _UNDERLINE_THICKNESS)
+                c.line(x_pt + seg.x, y_u, x_pt + seg.x + seg.width, y_u)
     c.restoreState()
 
 

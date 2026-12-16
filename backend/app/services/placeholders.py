@@ -54,13 +54,20 @@ def is_plain_date_key(key: str) -> bool:
     return key == "date"
 
 
-def substitute_date_string(value: str, *, today: date | None = None) -> str:
+def substitute_date_string(value: str, *, today: date | None = None, escape: bool = False) -> str:
     """Replace only valid date placeholders; leave every other {{...}}
     token verbatim (single-label / template paths must not blank columns)."""
 
     def repl(m: re.Match[str]) -> str:
         computed = evaluate_date_key(m.group(1).strip(), today=today)
-        return m.group(0) if computed is None else computed
+        if computed is None:
+            return m.group(0)
+        # Rich objects hold markup; date formats are digits today, but stay safe.
+        return (
+            computed.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            if escape
+            else computed
+        )
 
     return PLACEHOLDER_RE.sub(repl, value)
 
@@ -81,7 +88,9 @@ def substitute_dates_in_canvas(
             obj = dict(obj)
             kind = obj.get("type")
             if kind == "text" and isinstance(obj.get("text"), str):
-                obj["text"] = substitute_date_string(obj["text"], today=today)
+                obj["text"] = substitute_date_string(
+                    obj["text"], today=today, escape=bool(obj.get("rich"))
+                )
             elif kind == "barcode" and isinstance(obj.get("data"), str):
                 obj["data"] = substitute_date_string(obj["data"], today=today)
             elif kind == "table" and isinstance(obj.get("cells"), list):
