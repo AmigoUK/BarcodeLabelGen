@@ -100,3 +100,42 @@ def test_parse_rejects_fragment_without_envelope(
     )
     assert resp.status_code == 422
     assert resp.get_json()["reason"] == "no_start"
+
+
+def test_generate_template_rasterises_allergens_with_db_terms(
+    app: Flask, client: FlaskClient, csrf: CsrfHelper
+) -> None:
+    from app.services.emphasis_terms import restore_defaults
+    from app.services.zpl.graphic import decode_gfa
+
+    _login(app, client, csrf)
+    canvas = {
+        "stage": {"width_mm": 60, "height_mm": 30},
+        "objects": [
+            {
+                "id": "t1",
+                "type": "text",
+                "x": 1,
+                "y": 1,
+                "fontSize": 4,
+                "text": "milk milk milk",
+                "boldAllergens": True,
+            }
+        ],
+    }
+
+    def ink() -> int:
+        resp = client.post(
+            "/api/zpl/generate",
+            json={"canvas_data": canvas, "dpi": 203, "mode": "template"},
+            headers=csrf.headers(),
+        )
+        assert resp.status_code == 200
+        text = resp.get_data(as_text=True)
+        cmd = text[text.index("^GFA,") : text.index("^FS", text.index("^GFA,"))]
+        return sum(1 for v in decode_gfa(cmd).convert("L").tobytes() if v < 128)
+
+    before = ink()
+    with app.app_context():
+        restore_defaults(get_session())
+    assert ink() > before

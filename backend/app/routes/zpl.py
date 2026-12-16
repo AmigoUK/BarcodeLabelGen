@@ -28,7 +28,9 @@ from app.routes.generate import FilterSpec, _apply_mapping, _safe_filename
 from app.services import datasets as ds_svc
 from app.services import jobs as jobs_svc
 from app.services import templates as tpl_svc
+from app.services.emphasis_terms import all_forms
 from app.services.placeholders import substitute_dates_in_canvas
+from app.services.rich_text import compile_terms
 from app.services.zpl import (
     InvalidZplError,
     detect_dpi,
@@ -129,7 +131,8 @@ def generate_endpoint() -> ResponseReturnValue:
         # braces ({NAME}) pass through untouched.
         canvas_data = substitute_dates_in_canvas(canvas_data)
         warnings: list[dict[str, Any]] = []
-        zpl_text = generate_zpl(canvas_data, dpmm=dpmm, warnings=warnings)
+        emphasis = compile_terms(all_forms(get_session()))
+        zpl_text = generate_zpl(canvas_data, dpmm=dpmm, warnings=warnings, emphasis=emphasis)
         name = "labels"
         if payload.template_id is not None:
             with_name = _resolve_template_name(payload.template_id)
@@ -170,13 +173,19 @@ def generate_endpoint() -> ResponseReturnValue:
     batch_canvas: dict[str, Any] = dict(tpl.canvas_data) if tpl.canvas_data else {}
 
     cfg: Config = current_app.config["APP_CONFIG"]
+    emphasis_forms = all_forms(session)
     job_id = jobs_svc.create_job(
         cfg.redis_url, owner_id=current_user.id, template_id=tpl.id, total=len(projected)
     )
 
     def _runner(progress_cb: Callable[[int, int], None], warnings: list[dict[str, Any]]) -> bytes:
         return render_batch_zpl(
-            batch_canvas, projected, dpmm=dpmm, on_progress=progress_cb, warnings=warnings
+            batch_canvas,
+            projected,
+            dpmm=dpmm,
+            on_progress=progress_cb,
+            warnings=warnings,
+            emphasis_forms=emphasis_forms,
         )
 
     output_filename = f"{job_id}_{_safe_filename(tpl.name)}.zpl"

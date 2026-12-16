@@ -12,10 +12,12 @@ block per data row (see `batch.render_batch_zpl`).
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
-from app.services.rich_text import rich_text_printer_warning, strip_to_plain
+from app.services.rich_raster import rasterize_text
 from app.services.zpl.fonts import family_to_zpl_font
+from app.services.zpl.graphic import encode_gfa
 from app.services.zpl.units import (
     DEFAULT_DPMM,
     mm_to_dots,
@@ -30,11 +32,14 @@ def generate_zpl(
     *,
     dpmm: int | None = None,
     warnings: list[dict[str, Any]] | None = None,
+    emphasis: re.Pattern[str] | None = None,
 ) -> str:
     """Render `canvas_data` to a ZPL string.
 
     `dpmm` overrides the density; when omitted it falls back to the value
     stashed in `stage.zpl.dpmm` (set at import time) or the 203-dpi default.
+    Rich and boldAllergens text blocks become `^GFA` bitmaps; `emphasis` is
+    the compiled allergen pattern for the latter.
     """
     stage = canvas_data.get("stage") or {}
     stage_zpl = stage.get("zpl") or {}
@@ -63,7 +68,7 @@ def generate_zpl(
     for obj in canvas_data.get("objects") or []:
         if obj.get("printable") is False:
             continue
-        field = _emit_object(obj, dpmm, warnings)
+        field = _emit_object(obj, dpmm, warnings, emphasis)
         if field:
             out.append(field)
 
@@ -81,18 +86,16 @@ def generate_zpl(
 # ------------------------------------------------------------- per object ----
 
 
-def _emit_object(obj: dict[str, Any], dpmm: int, warnings: list[dict[str, Any]] | None) -> str:
+def _emit_object(
+    obj: dict[str, Any],
+    dpmm: int,
+    warnings: list[dict[str, Any]] | None,
+    emphasis: re.Pattern[str] | None = None,
+) -> str:
     kind = obj.get("type")
     if kind == "text":
-        if obj.get("rich"):
-            obj = {**obj, "text": strip_to_plain(str(obj.get("text") or ""))}
-            if warnings is not None:
-                warnings.append(
-                    {
-                        "object_id": str(obj.get("id") or ""),
-                        "message": rich_text_printer_warning("ZPL"),
-                    }
-                )
+        if obj.get("rich") or obj.get("boldAllergens"):
+            return _emit_raster_text(obj, dpmm, emphasis)
         return _emit_text(obj, dpmm)
     if kind == "barcode":
         return _emit_barcode(obj, dpmm)
@@ -119,6 +122,16 @@ def _fo(obj: dict[str, Any], dpmm: int, zpl_hint: dict[str, Any]) -> str:
     y = mm_to_dots(obj.get("y") or 0, dpmm)
     z = zpl_hint.get("foZ")
     return f"^FO{x},{y},{int(z)}" if z is not None else f"^FO{x},{y}"
+
+
+def _emit_raster_text(obj: dict[str, Any], dpmm: int, emphasis: re.Pattern[str] | None) -> str:
+    """Hybrid printing: a block with inline styles or allergen emphasis is
+    drawn server-side (same layout as the PDF) and sent as a graphic."""
+    block = rasterize_text(obj, dpmm, emphasis)
+    if block is None:
+        return ""
+    x, y = max(0, block.x_dots), max(0, block.y_dots)
+    return f"^FO{x},{y}{encode_gfa(block.image)}^FS"
 
 
 def _emit_text(obj: dict[str, Any], dpmm: int) -> str:
