@@ -117,6 +117,20 @@ Wszystkie poniższe są w **lewym panelu**, sekcja *Dodaj*.
 **Kiedy:** Opisy produktu o zmiennej długości (idealne do `{{description}}` ze spreadsheetu).
 **Jak:** Klik **¶ Blok tekstu**. W prawym panelu zaznacz **Auto-skalowanie** i ustaw min/max font.
 
+### Formatowanie tekstu i alergeny
+
+**Formatowanie w bloku:** nad polem **Treść** w prawym panelu są przyciski **B** (pogrubienie), *I* (kursywa), U (podkreślenie) i **H** (nagłówek — cała linia, 1,4× większa i pogrubiona). Zaznacz fragment i kliknij przycisk albo użyj Ctrl+B / Ctrl+I / Ctrl+U. Pole pokazuje formatowanie od razu, kanwa i PDF też. Pierwsze kliknięcie zamienia zwykły tekst w tekst sformatowany (pogrubienie/kursywa całego obiektu przenoszą się do treści). Pola `{{…}}` można formatować jak zwykły tekst — pogrubione `{{name}}` daje pogrubioną wartość z datasetu.
+
+**Pogrubiaj alergeny:** zaznacz tę opcję pod polem treści, a każde słowo z listy alergenów zostanie pogrubione — także w składzie wstawianym z datasetu (`{{sklad}}`). Na kanwie widać to dla tekstu wpisanego wprost; dla pól z datasetu sprawdź **Podgląd** / PDF. Dopasowywane są całe słowa bez względu na wielkość liter („egg” nie w „nutmeg”).
+
+**Lista słów:** administrator edytuje ją w **Administracja → Alergeny** (grupy, formy słów, „Przywróć domyślne (UK)”).
+
+**Drukarki etykiet (ZPL/TSPL):** formatowanie nie jest jeszcze przenoszone na drukarki — tekst drukuje się bez stylów, a okno druku pokazuje ostrzeżenie. PDF zawiera pełne formatowanie.
+
+**Szerokość prawego panelu:** przeciągnij lewą krawędź panelu; dwuklik przywraca domyślną szerokość.
+
+**Zmiana nazwy szablonu:** kliknij nazwę w pasku edytora (Enter zapisuje, Esc anuluje) albo użyj ⚙ na liście szablonów.
+
 ### ▭ — Prostokąt, ╱ — Linia
 
 **Co robi:** Geometria pomocnicza (ramki, separatory).

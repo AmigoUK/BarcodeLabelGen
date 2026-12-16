@@ -9,6 +9,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.25.0] — 2026-12-16
+
+### Added
+- **Formatting inside text blocks (WYSIWYG).** The text field in the right
+  panel has **B** / *I* / U / **H** buttons (and Ctrl/Cmd+B/I/U). Bold,
+  italic and underline apply to the selection; H makes the whole line a
+  heading (1.4× size, bold). The canvas and the PDF show the formatting.
+  Formatted text is stored as light markup (`<b> <i> <u>`, line `<h>`) in
+  the existing `text` field with `rich: true`; plain text objects are
+  unchanged.
+- **Automatic allergen emphasis.** New per-block switch **Bold allergens**
+  bolds every word on the company list — also in values coming from a
+  dataset (e.g. `{{ingredients}}`), at PDF render time. Whole-word,
+  case-insensitive matching ("egg" never inside "nutmeg"), longest phrase
+  wins ("sesame seeds").
+- **Admin → Allergens page** to edit the word list (groups, word forms,
+  allergen / other word, Restore UK defaults). Seeded with the UK list:
+  WHEAT (+ spelt, khorasan), RYE, BARLEY, OATS, SOYA, BOLD, CELERY, EGG,
+  MILK (+ butter, cream, cheese, whey, yoghurt, lactose), MUSTARD, NUTS
+  (+ named tree nuts), PEANUTS, SESAME SEEDS, LUPIN, SULPHUR DIOXIDE
+  (+ sulphites), GLUTEN, FISH, MOLLUSCS, CRUSTACEANS. API:
+  `GET /api/emphasis-terms`, `PUT /api/admin/emphasis-terms`,
+  `POST /api/admin/emphasis-terms/restore-defaults`; migration `0013`.
+- **App version in the footer**, linking to its GitHub release.
+
+### Changed
+- ZPL / TSPL export and printing send formatted blocks as plain text and
+  show a warning per block (formatting on label printers comes in a later
+  release). Dataset values inserted into formatted blocks are escaped, so
+  `<` / `&` in data can never break the markup.
+
 ## [0.24.0] — 2026-12-16
 
 ### Added
@@ -557,7 +588,8 @@ _Nothing yet._
   label formats, dataset upload (CSV/XLSX/SQLite) with `{{column}}`
   mail-merge, and PDF single-label + batch generation via ReportLab.
 
-[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/AmigoUK/BarcodeLabelGen/compare/v0.23.2...v0.24.0
 [0.23.2]: https://github.com/AmigoUK/BarcodeLabelGen/releases/tag/v0.23.2
 [0.23.1]: https://github.com/AmigoUK/BarcodeLabelGen/releases/tag/v0.23.1

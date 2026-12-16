@@ -117,6 +117,20 @@ Everything below lives in the **left panel**, *Add* section.
 **When to use:** Variable-length product descriptions (perfect for `{{description}}` from a spreadsheet).
 **How:** Click **¶ Text block**. In the right panel tick **Auto-fit font** and set min/max size.
 
+### Text formatting and allergens
+
+**Formatting inside a block:** above the **Text** field in the right panel there are **B** (bold), *I* (italic), U (underline) and **H** (heading — a whole line, 1.4× larger and bold). Select some text and click a button, or use Ctrl+B / Ctrl+I / Ctrl+U. The field shows the formatting straight away, and so do the canvas and the PDF. The first click turns plain text into formatted text (whole-object bold/italic move into the text). `{{…}}` fields can be formatted like any text — a bold `{{name}}` prints the dataset value in bold.
+
+**Bold allergens:** tick this under the text field and every word on the allergen list is bolded — including ingredients coming from a dataset (`{{ingredients}}`). The canvas shows it for text typed directly; for dataset fields check **Preview** / the PDF. Whole words are matched, case-insensitively (“egg” not inside “nutmeg”).
+
+**Word list:** an administrator edits it in **Administration → Allergens** (groups, word forms, “Restore UK defaults”).
+
+**Label printers (ZPL/TSPL):** formatting is not sent to printers yet — the text prints without styles and the print dialog shows a warning. The PDF has full formatting.
+
+**Right panel width:** drag the panel's left edge; double-click resets the default width.
+
+**Renaming a template:** click its name in the editor toolbar (Enter saves, Esc cancels) or use ⚙ on the templates list.
+
 ### ▭ — Rectangle, ╱ — Line
 
 **What it does:** Helper geometry (frames, separators).

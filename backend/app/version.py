@@ -5,4 +5,4 @@ the Docker image installs dependencies with `--no-install-project`, so
 importlib.metadata can't see the package there.
 """
 
-APP_VERSION = "0.24.0"
+APP_VERSION = "0.25.0"
