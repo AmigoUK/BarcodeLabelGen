@@ -31,6 +31,7 @@ from app.routes.me import me_bp
 from app.routes.print_jobs import print_jobs_bp
 from app.routes.printer_settings import printer_settings_bp
 from app.routes.templates import templates_bp
+from app.routes.tpcl import tpcl_bp
 from app.routes.tspl import tspl_bp
 from app.routes.zpl import zpl_bp
 
@@ -92,6 +93,7 @@ def create_app(
     # Blueprints
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(printer_settings_bp, url_prefix="/api")
+    app.register_blueprint(tpcl_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api")
     app.register_blueprint(me_bp, url_prefix="/api")
     app.register_blueprint(admin_bp, url_prefix="/api")
