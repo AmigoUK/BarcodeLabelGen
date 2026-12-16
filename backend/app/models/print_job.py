@@ -39,7 +39,12 @@ class PrintJob(Base):
     )
     printer: Mapped[str] = mapped_column(String(100), nullable=False)
     copies: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    # The printer-ready payload; the name predates F42 — it holds TSPL / TPCL
+    # too, `language` says which.
     zpl: Mapped[str] = mapped_column(Text, nullable=False)
+    language: Mapped[str] = mapped_column(
+        String(10), nullable=False, default="zpl", server_default="zpl"
+    )
     status: Mapped[PrintJobStatus] = mapped_column(
         Enum(
             PrintJobStatus,
