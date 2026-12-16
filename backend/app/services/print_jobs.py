@@ -28,9 +28,15 @@ def create_job(
     printer: str,
     zpl: str,
     copies: int = 1,
+    language: str = "zpl",
 ) -> PrintJob:
     job = PrintJob(
-        device_id=device_id, created_by=created_by, printer=printer, zpl=zpl, copies=copies
+        device_id=device_id,
+        created_by=created_by,
+        printer=printer,
+        zpl=zpl,
+        copies=copies,
+        language=language,
     )
     session.add(job)
     session.commit()

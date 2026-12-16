@@ -194,3 +194,20 @@ def test_validate_accepts_generated_and_rejects_others() -> None:
     for bad in ("", "^XA^FDx^FS^XZ", "<html></html>", "{D0430,0600,0400|}\r\n{C|}"):
         with pytest.raises(InvalidTpclError):
             validate_tpcl(bad)
+
+
+def test_oversized_qr_is_skipped_not_allocated() -> None:
+    bc = {
+        "id": "q",
+        "type": "barcode",
+        "barcodeType": "qr",
+        "x": 0,
+        "y": 0,
+        "width": 1e7,
+        "height": 1e7,
+        "data": "x",
+    }
+    warnings: list[dict[str, Any]] = []
+    out = generate_tpcl(_canvas(bc), dpmm=8, warnings=warnings)
+    assert "{SG;" not in out
+    assert any("too large" in w["message"] for w in warnings)

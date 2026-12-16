@@ -23,6 +23,7 @@ RECENT_JOBS = 10
 
 _Z64_RE = re.compile(r"(:Z64:)([A-Za-z0-9+/=]+)(:[0-9A-Fa-f]{4})")
 _HEX_GF_RE = re.compile(r"(\^GFA,\d+,\d+,\d+,)([0-9A-Fa-f]{64,})")
+_SG_RE = re.compile(r"(\{SG;\d+,\d+,\d+,\d+,\d,)([0-?]{16,})(\|\})")
 _CI_RE = re.compile(r"\^CI(\d+)", re.IGNORECASE)
 _FD_RE = re.compile(r"\^FD(.*?)\^FS", re.DOTALL)
 
@@ -31,6 +32,7 @@ def redact_zpl(zpl: str, *, limit: int = ZPL_LIMIT) -> str:
     """ZPL with graphic payloads replaced by a length marker, then truncated."""
     out = _Z64_RE.sub(lambda m: f"{m[1]}<{len(m[2])} chars elided>{m[3]}", zpl)
     out = _HEX_GF_RE.sub(lambda m: f"{m[1]}<{len(m[2])} hex chars elided>", out)
+    out = _SG_RE.sub(lambda m: f"{m[1]}<{len(m[2])} chars elided>{m[3]}", out)
     if len(out) > limit:
         out = out[:limit] + f"\n… [truncated, {len(out) - limit} more chars]"
     return out
@@ -95,15 +97,16 @@ def build_report(session: Session, *, device: Device, job: PrintJob | None) -> s
         lines += [
             "",
             f"== Job #{job.id} ==",
-            f"status: {job.status}  printer: {job.printer}  copies: {job.copies}",
+            f"status: {job.status}  printer: {job.printer}  copies: {job.copies}"
+            f"  language: {job.language}",
             f"created: {_ts(job.created_at)}  sent: {_ts(job.sent_at)}"
             f"  finished: {_ts(job.finished_at)}",
             f"error: {job.error or '-'}",
             "payload: {bytes} bytes, labels: {labels}, graphics (^GF): {graphics},"
             " ^PQ: {pq}, ^CI: {ci}, raw line breaks in ^FD: {line_breaks_in_fd}".format(**facts),
-            "--- ZPL (graphic data elided) ---",
+            f"--- {job.language.upper()} (graphic data elided) ---",
             redact_zpl(job.zpl),
-            "--- end ZPL ---",
+            f"--- end {job.language.upper()} ---",
         ]
 
     recent = session.scalars(
@@ -118,7 +121,7 @@ def build_report(session: Session, *, device: Device, job: PrintJob | None) -> s
         if len(err) > 160:
             err = err[:160] + "…"
         lines.append(
-            f"#{j.id} {_ts(j.created_at)} {j.status} {j.printer} x{j.copies}"
+            f"#{j.id} {_ts(j.created_at)} {j.status} {j.printer} x{j.copies} {j.language}"
             + (f" — {err}" if err else "")
         )
     return "\n".join(lines) + "\n"

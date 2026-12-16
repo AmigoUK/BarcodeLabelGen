@@ -31,6 +31,8 @@ class PrintJobCreateRequest(BaseModel):
     printer: str = Field(min_length=1, max_length=100)
     zpl: str = Field(min_length=1, max_length=_MAX_ZPL_BYTES)
     copies: int = Field(default=1, ge=1, le=1000)
+    # F42: what `zpl` holds. "system" printers take no raw payload.
+    language: Literal["zpl", "tspl", "tpcl", "system"] = "zpl"
 
 
 class PrintJobPublic(BaseModel):
@@ -40,6 +42,7 @@ class PrintJobPublic(BaseModel):
     device_id: int
     printer: str
     copies: int
+    language: str
     status: str
     error: str | None
     created_at: datetime
@@ -56,6 +59,7 @@ class AgentJobPayload(BaseModel):
     printer: str
     copies: int
     zpl: str
+    language: str
 
 
 class AgentStatusRequest(BaseModel):

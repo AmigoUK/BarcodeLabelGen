@@ -12,6 +12,8 @@ from app.db.session import get_session
 from app.schemas.device import PrintJobCreateRequest, PrintJobPublic
 from app.services import devices as dev_svc
 from app.services import print_jobs as pj_svc
+from app.services.tpcl import InvalidTpclError, validate_tpcl
+from app.services.tspl import InvalidTsplError, validate_tspl
 from app.services.zpl import InvalidZplError, validate_zpl
 
 print_jobs_bp = Blueprint("print_jobs", __name__)
@@ -25,12 +27,30 @@ def create_print_job() -> ResponseReturnValue:
     except ValidationError as exc:
         return validation_error_response(exc)
 
-    try:
-        # F29: never queue something a printer can't print — a mispasted
-        # HTML error page or PDF gets a readable rejection instead.
-        validate_zpl(payload.zpl)
-    except InvalidZplError as exc:
-        return jsonify({"error": "invalid_zpl", "reason": exc.reason, "detail": exc.detail}), 422
+    if payload.language == "system":
+        return jsonify(
+            {
+                "error": "printer_is_system",
+                "detail": "a regular printer can't take raw label data; download the PDF",
+            }
+        ), 400
+    # F29: never queue something a printer can't print — a mispasted
+    # HTML error page or PDF gets a readable rejection instead.
+    if payload.language == "zpl":
+        try:
+            validate_zpl(payload.zpl)
+        except InvalidZplError as exc:
+            return jsonify(
+                {"error": "invalid_zpl", "reason": exc.reason, "detail": exc.detail}
+            ), 422
+    else:
+        check = validate_tpcl if payload.language == "tpcl" else validate_tspl
+        try:
+            check(payload.zpl)
+        except (InvalidTpclError, InvalidTsplError) as exc:
+            return jsonify(
+                {"error": "invalid_payload", "reason": exc.reason, "detail": exc.detail}
+            ), 422
 
     session = get_session()
     try:
@@ -50,6 +70,7 @@ def create_print_job() -> ResponseReturnValue:
         printer=payload.printer,
         zpl=payload.zpl,
         copies=payload.copies,
+        language=payload.language,
     )
     return jsonify({"job": PrintJobPublic.model_validate(job).model_dump(mode="json")}), 201
 

@@ -39,6 +39,8 @@ _LINEAR: dict[str, str] = {
 }
 _FRAME_CHARS = re.compile(r"[|{}]")
 _TABLE_PAD_MM = 0.8
+# Same ceiling as the text raster guard: no single bitmap above 4 MP.
+_MAX_GRAPHIC_PIXELS = 4_000_000
 
 
 def _d01(mm: float) -> int:
@@ -189,7 +191,9 @@ def _emit_rect(obj: dict[str, Any], ctx: _Ctx) -> list[str]:
     fill = obj.get("fill")
     if fill and fill not in ("transparent", "#ffffff", "#fff", "white"):
         wd, hd = mm_to_dots(w, ctx.dpmm), mm_to_dots(h, ctx.dpmm)
-        if wd * hd <= 4_000_000:
+        if wd * hd > _MAX_GRAPHIC_PIXELS:
+            ctx.warn(obj, "filled box too large to print; skipped")
+        else:
             out += _sg(Image.new("L", (wd, hd), 0), _d01(x), _d01(y), ctx, obj)
     if obj.get("stroke"):
         t = _line_width(obj, ctx)
@@ -301,6 +305,9 @@ def _emit_qr(obj: dict[str, Any], data: str, ctx: _Ctx) -> list[str]:
     if size_mm >= 1e9:
         size_mm = 20
     module = max(1, math.floor(mm_to_dots(size_mm, ctx.dpmm) / n))
+    if (n * module) ** 2 > _MAX_GRAPHIC_PIXELS:
+        ctx.warn(obj, "QR code too large to print; skipped")
+        return []
     img = Image.new("L", (n * module, n * module), 255)
     draw = ImageDraw.Draw(img)
     for r, row in enumerate(matrix):
