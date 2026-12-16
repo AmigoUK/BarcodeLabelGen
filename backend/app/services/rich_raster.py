@@ -65,11 +65,6 @@ def _font(builtin: str, size_px: float) -> FontT:
     return ImageFont.truetype(path, size_px)
 
 
-@lru_cache(maxsize=65_536)
-def _ref_length(builtin: str, text: str) -> float:
-    return float(_font(builtin, _REF_PX).getlength(text))
-
-
 def _positive(value: object) -> float | None:
     return float(value) if isinstance(value, int | float) and value > 0 else None
 
@@ -99,8 +94,17 @@ def rasterize_text(
     def font_for(bold: bool, italic: bool, size: float) -> FontT:
         return _font(name_for(bold, italic), round(size, 3))
 
+    # Per-call cache (bounded by this block's text): auto-fit re-measures the
+    # same words at every step, scaling one reference measurement.
+    ref_lengths: dict[tuple[str, str], float] = {}
+
     def measure(text: str, bold: bool, italic: bool, size: float) -> float:
-        return _ref_length(name_for(bold, italic), text) * size / _REF_PX
+        key = (name_for(bold, italic), text)
+        ref = ref_lengths.get(key)
+        if ref is None:
+            ref = float(_font(key[0], _REF_PX).getlength(text))
+            ref_lengths[key] = ref
+        return ref * size / _REF_PX
 
     size_px = float(obj.get("fontSize") or 4) * dpmm
     width_mm = _positive(obj.get("width"))

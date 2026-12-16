@@ -14,7 +14,7 @@ from typing import Any
 
 from app.services.batch_render import substitute_object
 from app.services.rich_text import compile_terms
-from app.services.zpl.generator import generate_zpl
+from app.services.zpl.generator import RasterCache, generate_zpl
 from app.services.zpl.units import DEFAULT_DPMM
 
 ProgressCallback = Callable[[int, int], None]
@@ -33,6 +33,7 @@ def render_batch_zpl(
     UTF-8 bytes. With no rows, emits the template once (variables intact).
     `emphasis_forms` are the allergen words bolded in boldAllergens blocks."""
     emphasis = compile_terms(emphasis_forms or [])
+    raster_cache: RasterCache = {}
     base_objects = canvas_data.get("objects") or []
     rows_list = list(rows)
     total = len(rows_list)
@@ -46,7 +47,15 @@ def render_batch_zpl(
         substituted = [substitute_object(obj, row) for obj in base_objects]
         row_canvas = {**canvas_data, "objects": substituted}
         row_warnings: list[dict[str, Any]] | None = [] if warnings is not None else None
-        blocks.append(generate_zpl(row_canvas, dpmm=dpmm, warnings=row_warnings, emphasis=emphasis))
+        blocks.append(
+            generate_zpl(
+                row_canvas,
+                dpmm=dpmm,
+                warnings=row_warnings,
+                emphasis=emphasis,
+                raster_cache=raster_cache,
+            )
+        )
         if warnings is not None and row_warnings:
             for w in row_warnings:
                 warnings.append({**w, "row": i + 1})

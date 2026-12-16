@@ -127,3 +127,35 @@ def test_imported_hex_escaped_text_is_decoded_before_raster() -> None:
     out_a = generate_zpl(_canvas(imported))
     out_b = generate_zpl(_canvas(decoded))
     assert _gfa(out_a) == _gfa(out_b)
+
+
+def test_label_raster_budget_skips_blocks_with_warning(monkeypatch: Any) -> None:
+    from app.services.zpl import generator
+
+    monkeypatch.setattr(generator, "RASTER_BUDGET_BYTES", 600)
+    a = {**RICH, "id": "b1"}
+    b = {**RICH, "id": "b2", "y": 15}
+    warnings: list[dict[str, Any]] = []
+    out = generate_zpl(_canvas(a, b), warnings=warnings)
+    assert out.count("^GFA,") == 1
+    assert any(w["object_id"] == "b2" and "size limit" in w["message"] for w in warnings)
+
+
+def test_batch_reuses_raster_for_identical_blocks(monkeypatch: Any) -> None:
+    from app.services.zpl import generator
+    from app.services.zpl.batch import render_batch_zpl
+
+    calls = {"n": 0}
+    real = generator.rasterize_text
+
+    def counting(*args: Any, **kw: Any) -> Any:
+        calls["n"] += 1
+        return real(*args, **kw)
+
+    monkeypatch.setattr(generator, "rasterize_text", counting)
+    static = {**RICH, "id": "st"}
+    varying = {**PLAIN, "id": "va", "y": 15, "text": "{{sklad}}", "boldAllergens": True}
+    rows = [{"sklad": "milk"}, {"sklad": "milk"}, {"sklad": "eggs"}] * 2
+    out = render_batch_zpl(_canvas(static, varying), rows).decode()
+    assert out.count("^GFA,") == 12
+    assert calls["n"] == 3  # static once + "milk" once + "eggs" once

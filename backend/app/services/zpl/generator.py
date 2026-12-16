@@ -12,6 +12,7 @@ block per data row (see `batch.render_batch_zpl`).
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -27,6 +28,14 @@ from app.services.zpl.units import (
 
 _ALIGN_TO_JUSTIFY = {"left": "L", "center": "C", "right": "R"}
 
+# Raster text graphics per label stay under this so the whole label fits the
+# 512 KB print-job limit with room for native fields.
+RASTER_BUDGET_BYTES = 400_000
+
+# Rendered raster fields keyed by the substituted object (batch reuse):
+# value = (field, warning message or None).
+RasterCache = dict[str, tuple[str, str | None]]
+
 
 def generate_zpl(
     canvas_data: dict[str, Any],
@@ -34,6 +43,7 @@ def generate_zpl(
     dpmm: int | None = None,
     warnings: list[dict[str, Any]] | None = None,
     emphasis: re.Pattern[str] | None = None,
+    raster_cache: RasterCache | None = None,
 ) -> str:
     """Render `canvas_data` to a ZPL string.
 
@@ -66,10 +76,21 @@ def generate_zpl(
     for raw in stage_zpl.get("pre_raw") or []:
         out.append(str(raw))
 
+    ci = int(stage_zpl.get("ci", 28))
+    raster_bytes = 0
     for obj in canvas_data.get("objects") or []:
         if obj.get("printable") is False:
             continue
-        field = _emit_object(obj, dpmm, warnings, emphasis, ci=int(stage_zpl.get("ci", 28)))
+        if obj.get("type") == "text" and (obj.get("rich") or obj.get("boldAllergens")):
+            field, message = _raster_field(obj, dpmm, emphasis, ci, raster_cache)
+            if field and raster_bytes + len(field) > RASTER_BUDGET_BYTES:
+                field = ""
+                message = "formatted text exceeds the printer size limit for one label; skipped"
+            raster_bytes += len(field)
+            if message and warnings is not None:
+                warnings.append({"object_id": str(obj.get("id") or ""), "message": message})
+        else:
+            field = _emit_object(obj, dpmm, warnings)
         if field:
             out.append(field)
 
@@ -87,24 +108,9 @@ def generate_zpl(
 # ------------------------------------------------------------- per object ----
 
 
-def _emit_object(
-    obj: dict[str, Any],
-    dpmm: int,
-    warnings: list[dict[str, Any]] | None,
-    emphasis: re.Pattern[str] | None = None,
-    *,
-    ci: int = 28,
-) -> str:
+def _emit_object(obj: dict[str, Any], dpmm: int, warnings: list[dict[str, Any]] | None) -> str:
     kind = obj.get("type")
     if kind == "text":
-        if obj.get("rich") or obj.get("boldAllergens"):
-            esc = (obj.get("zpl") or {}).get("hexEscape")
-            if esc:
-                text = decode_field_hex(
-                    str(obj.get("text") or ""), str(esc), ci=ci, rich=bool(obj.get("rich"))
-                )
-                obj = {**obj, "text": text}
-            return _emit_raster_text(obj, dpmm, emphasis, warnings)
         return _emit_text(obj, dpmm)
     if kind == "barcode":
         return _emit_barcode(obj, dpmm)
@@ -150,29 +156,42 @@ def decode_field_hex(text: str, esc: str, *, ci: int, rich: bool) -> str:
     return pattern.sub(repl, text)
 
 
-def _emit_raster_text(
+def _raster_field(
     obj: dict[str, Any],
     dpmm: int,
     emphasis: re.Pattern[str] | None,
-    warnings: list[dict[str, Any]] | None,
-) -> str:
+    ci: int,
+    cache: RasterCache | None,
+) -> tuple[str, str | None]:
     """Hybrid printing: a block with inline styles or allergen emphasis is
-    drawn server-side (same layout as the PDF) and sent as a graphic."""
+    drawn server-side (same layout as the PDF) and sent as a graphic.
+    Returns (field, warning message)."""
+    key = ""
+    if cache is not None:
+        key = f"{dpmm}|{ci}|" + json.dumps(obj, sort_keys=True, default=str)
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
+    esc = (obj.get("zpl") or {}).get("hexEscape")
+    if esc:
+        text = decode_field_hex(
+            str(obj.get("text") or ""), str(esc), ci=ci, rich=bool(obj.get("rich"))
+        )
+        obj = {**obj, "text": text}
+    result: tuple[str, str | None]
     try:
         block = rasterize_text(obj, dpmm, emphasis)
     except RasterTooLargeError:
-        if warnings is not None:
-            warnings.append(
-                {
-                    "object_id": str(obj.get("id") or ""),
-                    "message": "text block too large to print as an image; skipped",
-                }
-            )
-        return ""
-    if block is None:
-        return ""
-    x, y = max(0, block.x_dots), max(0, block.y_dots)
-    return f"^FO{x},{y}{encode_gfa(block.image)}^FS"
+        result = ("", "text block too large to print as an image; skipped")
+    else:
+        if block is None:
+            result = ("", None)
+        else:
+            gfa = encode_gfa(block.image)
+            result = (f"^FO{block.x_dots},{block.y_dots}{gfa}^FS", None)
+    if cache is not None:
+        cache[key] = result
+    return result
 
 
 def _emit_text(obj: dict[str, Any], dpmm: int) -> str:
