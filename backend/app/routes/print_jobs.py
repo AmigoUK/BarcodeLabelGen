@@ -18,6 +18,22 @@ from app.services.zpl import InvalidZplError, validate_zpl
 
 print_jobs_bp = Blueprint("print_jobs", __name__)
 
+_MIN_LANGUAGES_CONNECTOR = (0, 8, 0)
+
+
+def _connector_speaks_languages(version: str | None) -> bool:
+    """Connectors before 0.8.0 send any payload raw without checking it, so
+    TSPL/TPCL only go to a connector known to be 0.8.0+."""
+    if not version:
+        return False
+    parts: list[int] = []
+    for piece in version.strip().lstrip("v").split(".")[:3]:
+        digits = "".join(c for c in piece if c.isdigit())
+        if not digits:
+            return False
+        parts.append(int(digits))
+    return tuple(parts + [0] * (3 - len(parts))) >= _MIN_LANGUAGES_CONNECTOR
+
 
 @print_jobs_bp.post("/print-jobs")
 @login_required
@@ -62,6 +78,15 @@ def create_print_job() -> ResponseReturnValue:
         )
     except dev_svc.DeviceNotFoundError:
         return jsonify({"error": "device_not_found"}), 404
+
+    if payload.language != "zpl" and not _connector_speaks_languages(device.agent_version):
+        return jsonify(
+            {
+                "error": "connector_outdated",
+                "detail": "the connector must be 0.8.0 or newer to print "
+                + payload.language.upper(),
+            }
+        ), 409
 
     job = pj_svc.create_job(
         session,

@@ -7,7 +7,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-_MAX_ZPL_BYTES = 512 * 1024
+# Text-as-graphics TPCL labels are large; the local connector takes 1 MiB.
+_MAX_ZPL_BYTES = 1024 * 1024 - 8 * 1024
 
 
 class DeviceCreateRequest(BaseModel):

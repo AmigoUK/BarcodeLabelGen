@@ -92,7 +92,8 @@ def test_linear_barcodes_are_native(bc_type: str, code: str) -> None:
     }
     lines = _lines(generate_tpcl(_canvas(bc), dpmm=8))
     assert f"{{XB01;0100,0200,{code},3,02,0,0150,+0000000000,1,00,0|}}" in lines
-    assert "{RB01;5901234123457|}" in lines
+    expected = "590123412345" if bc_type == "ean13" else "5901234123457"
+    assert f"{{RB01;{expected}|}}" in lines
 
 
 def test_barcode_module_scales_with_dpi() -> None:
@@ -106,22 +107,6 @@ def test_barcode_module_scales_with_dpi() -> None:
         "data": "A1",
     }
     assert ",9,3,03,0," in generate_tpcl(_canvas(bc), dpmm=12)
-
-
-def test_frame_characters_are_removed_from_barcode_data() -> None:
-    bc = {
-        "id": "b",
-        "type": "barcode",
-        "barcodeType": "code128",
-        "x": 0,
-        "y": 0,
-        "height": 10,
-        "data": "AB|}{C",
-    }
-    warnings: list[dict[str, Any]] = []
-    out = generate_tpcl(_canvas(bc), dpmm=8, warnings=warnings)
-    assert "{RB01;ABC|}" in _lines(out)
-    assert any("removed" in w["message"] for w in warnings)
 
 
 def test_qr_is_a_graphic_with_whole_dot_modules() -> None:
@@ -185,7 +170,7 @@ def test_raster_budget_skips_further_blocks() -> None:
     ]
     warnings: list[dict[str, Any]] = []
     out = generate_tpcl(_canvas(*big), dpmm=8, warnings=warnings)
-    assert len(out) < 600_000
+    assert len(out) < 1_000_000
     assert any("size limit" in w["message"] for w in warnings)
 
 
@@ -211,3 +196,87 @@ def test_oversized_qr_is_skipped_not_allocated() -> None:
     out = generate_tpcl(_canvas(bc), dpmm=8, warnings=warnings)
     assert "{SG;" not in out
     assert any("too large" in w["message"] for w in warnings)
+
+
+# --- final review fixes ---------------------------------------------------
+
+
+def test_stroked_rect_with_fill_is_an_outline_like_zpl() -> None:
+    box = {
+        "id": "r",
+        "type": "rect",
+        "x": 2,
+        "y": 3,
+        "width": 30,
+        "height": 20,
+        "fill": "#94a3b8",
+        "stroke": "#000",
+        "strokeWidth": 0.25,
+    }
+    out = generate_tpcl(_canvas(box), dpmm=8)
+    assert "{SG;" not in out
+    assert "{LC;0020,0030,0320,0230,1,2|}" in _lines(out)
+
+
+def test_graphics_come_before_lines_and_barcodes() -> None:
+    line = {"id": "l", "type": "line", "x": 0, "y": 6, "points": [0, 0, 50, 0]}
+    bc = {
+        "id": "b",
+        "type": "barcode",
+        "barcodeType": "code128",
+        "x": 0,
+        "y": 20,
+        "height": 10,
+        "data": "A1",
+    }
+    lines = _lines(generate_tpcl(_canvas(line, bc, _text()), dpmm=8))
+    kinds = [ln[:3] for ln in lines]
+    assert kinds.index("{SG") < kinds.index("{LC") < kinds.index("{XB")
+
+
+def test_barcode_with_frame_characters_is_skipped_not_altered() -> None:
+    bc = {
+        "id": "b",
+        "type": "barcode",
+        "barcodeType": "code128",
+        "x": 0,
+        "y": 0,
+        "height": 10,
+        "data": "AB|C",
+    }
+    warnings: list[dict[str, Any]] = []
+    out = generate_tpcl(_canvas(bc), dpmm=8, warnings=warnings)
+    assert "{RB" not in out
+    assert any("not printed" in w["message"] for w in warnings)
+
+
+def test_ean13_with_check_digit_sends_twelve_digits() -> None:
+    bc = {
+        "id": "b",
+        "type": "barcode",
+        "barcodeType": "ean13",
+        "x": 0,
+        "y": 0,
+        "height": 10,
+        "data": "590-1234-12345-7",
+    }
+    assert "{RB01;590123412345|}" in _lines(generate_tpcl(_canvas(bc), dpmm=8))
+
+
+def test_text_heavy_300dpi_label_is_not_cut() -> None:
+    blocks = [
+        _text(
+            id=f"t{i}",
+            y=1 + i * 9.5,
+            text="Wheat flour, water, rye, salt. " * 6,
+            width=96,
+            height=9,
+            fontSize=2.5,
+        )
+        for i in range(15)
+    ]
+    warnings: list[dict[str, Any]] = []
+    out = generate_tpcl(_canvas(*blocks, w=100, h=150), dpmm=12, warnings=warnings)
+    assert not warnings
+    assert out.count("{SG;") == 15
+    assert len(out.encode()) < 1024 * 1024 - 4096

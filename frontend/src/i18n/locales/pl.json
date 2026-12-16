@@ -481,7 +481,10 @@
     },
     "systemPrinter": "To zwykła drukarka — nie przyjmuje danych etykiety. Użyj przycisku „Pobierz PDF” w pasku edytora i wydrukuj go w skali 100%. Jeśli to drukarka etykiet, wybierz jej język powyżej.",
     "updateConnector": "Connector na tym komputerze jest za stary, by drukować {{language}}. Zainstaluj go ponownie kreatorem w Urządzeniach (wersja 0.8.0 lub nowsza).",
-    "invalidPayload": "Wygenerowane dane nie pasują do języka drukarki — wyślij diagnostykę."
+    "invalidPayload": "Wygenerowane dane nie pasują do języka drukarki — wyślij diagnostykę.",
+    "printAnyway": "Drukuj mimo to",
+    "warningsTitle": "Etykieta nie wydrukuje się w całości albo dokładnie jak w edytorze:",
+    "languageSaveError": "Nie udało się wczytać lub zapisać języka drukarki — spróbuj ponownie."
   },
   "captures": {
     "title": "Inbox — przechwycone etykiety",

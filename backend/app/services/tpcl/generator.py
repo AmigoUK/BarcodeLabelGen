@@ -26,8 +26,8 @@ from app.services.zpl.units import DEFAULT_DPMM, mm_to_dots
 
 GAP_MM = 3.0
 # Per-label cap on graphic data (characters). Nibble mode doubles the
-# bitmap size; this keeps a label well under the 512 KB print-job limit.
-RASTER_BUDGET_CHARS = 450_000
+# bitmap size; this keeps a label under the 1 MB print-job / local-print limit.
+RASTER_BUDGET_CHARS = 900_000
 # TPCL barcode format numbers are 00–31.
 _MAX_BARCODES = 31
 _LINEAR: dict[str, str] = {
@@ -98,10 +98,14 @@ def generate_tpcl(
         )
     out.append("{C|}")
 
+    body: list[str] = []
     for obj in canvas_data.get("objects") or []:
         if obj.get("printable") is False:
             continue
-        out.extend(_emit_object(obj, ctx))
+        body.extend(_emit_object(obj, ctx))
+    # Graphics first: a {SG} bitmap is a white rectangle with black ink, so it
+    # must never be drawn over lines, boxes or barcodes.
+    out.extend(sorted(body, key=lambda cmd: 0 if cmd.startswith("{SG;") else 1))
 
     try:
         copies = int(stage_zpl.get("pq") or 1)
@@ -189,7 +193,9 @@ def _emit_rect(obj: dict[str, Any], ctx: _Ctx) -> list[str]:
         return []
     out: list[str] = []
     fill = obj.get("fill")
-    if fill and fill not in ("transparent", "#ffffff", "#fff", "white"):
+    # Same rule as ZPL: a stroked rect is an outline; only a fill with no
+    # stroke prints as a solid block.
+    if fill and not obj.get("stroke") and fill not in ("transparent", "#ffffff", "#fff", "white"):
         wd, hd = mm_to_dots(w, ctx.dpmm), mm_to_dots(h, ctx.dpmm)
         if wd * hd > _MAX_GRAPHIC_PIXELS:
             ctx.warn(obj, "filled box too large to print; skipped")
@@ -263,10 +269,13 @@ def _emit_table(obj: dict[str, Any], ctx: _Ctx) -> list[str]:
 
 def _emit_barcode(obj: dict[str, Any], ctx: _Ctx) -> list[str]:
     bc = obj.get("barcodeType")
-    raw = str(obj.get("data") or "")
-    data = _FRAME_CHARS.sub("", raw)
-    if data != raw:
-        ctx.warn(obj, "characters | { } removed from barcode data (not allowed in TPCL)")
+    data = str(obj.get("data") or "")
+    if _FRAME_CHARS.search(data):
+        ctx.warn(obj, "barcode not printed: its data contains | { or } (not allowed in TPCL)")
+        return []
+    if bc == "ean13":
+        # Printer adds the check digit (check type 3): send exactly 12 digits.
+        data = "".join(c for c in data if c.isdigit())[:12]
     if not data:
         return []
     if bc == "qr":

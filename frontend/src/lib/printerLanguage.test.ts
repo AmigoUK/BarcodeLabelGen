@@ -20,6 +20,16 @@ describe("suggestLanguage", () => {
     expect(suggestLanguage(printer)).toBe(expected);
   });
 
+  it("treats Toshiba office copiers (e-STUDIO) as regular printers", () => {
+    expect(
+      suggestLanguage({
+        name: "TOSHIBA e-STUDIO2515AC",
+        driver: "TOSHIBA Universal Printer 2",
+        kind: "local",
+      }),
+    ).toBe("system");
+  });
+
   it("does not take 'tec' inside other words", () => {
     expect(suggestLanguage({ name: "Protected office printer", kind: "local" })).toBe("system");
   });

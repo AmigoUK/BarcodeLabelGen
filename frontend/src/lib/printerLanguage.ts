@@ -20,8 +20,12 @@ const RULES: [RegExp, PrinterLanguage][] = [
 /** Best guess from the queue / driver name. Network (port 9100) and file
  * printers keep today's behaviour (ZPL); unknown local queues are treated as
  * regular printers so raw ZPL is never sent to an office printer. */
+// Office copiers from label-printer brands (Toshiba e-STUDIO) take PCL/PS.
+const OFFICE = /\b(e-studio|universal printer)\b/i;
+
 export function suggestLanguage(p: PrinterInfo): PrinterLanguage {
   const haystack = `${p.name} ${p.driver ?? ""}`;
+  if (OFFICE.test(haystack)) return "system";
   for (const [re, lang] of RULES) if (re.test(haystack)) return lang;
   return p.kind === "local" ? "system" : "zpl";
 }

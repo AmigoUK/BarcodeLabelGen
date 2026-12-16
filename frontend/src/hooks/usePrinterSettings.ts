@@ -20,11 +20,21 @@ export function useSavePrinterLanguage() {
         method: "PUT",
         body: JSON.stringify(input),
       }).then((r) => r.setting),
-    onSuccess: (setting) => {
+    // Optimistic: the dialog generates in the new language right away; a
+    // failed save rolls back to the server's list.
+    onMutate: (input) => {
+      const previous = qc.getQueryData<PrinterSetting[]>(KEY);
       qc.setQueryData<PrinterSetting[]>(KEY, (old) => [
-        ...(old ?? []).filter((s) => s.printer_name !== setting.printer_name),
-        setting,
+        ...(old ?? []).filter((s) => s.printer_name !== input.printer_name),
+        input,
       ]);
+      return { previous };
+    },
+    onError: (_err, _input, context) => {
+      qc.setQueryData(KEY, context?.previous);
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: KEY });
     },
   });
 }

@@ -481,7 +481,10 @@
     },
     "systemPrinter": "This is a regular printer — it can't take label data. Use “Download PDF” in the editor toolbar and print it at 100% scale. If it is a label printer, pick its language above.",
     "updateConnector": "The connector on this computer is too old to print {{language}}. Reinstall it with the wizard on the Devices page (version 0.8.0 or later).",
-    "invalidPayload": "The generated data doesn't match the printer language — send the diagnostics."
+    "invalidPayload": "The generated data doesn't match the printer language — send the diagnostics.",
+    "printAnyway": "Print anyway",
+    "warningsTitle": "The label won't print completely or exactly as in the editor:",
+    "languageSaveError": "Couldn't load or save the printer language — try again."
   },
   "captures": {
     "title": "Inbox — captured labels",
