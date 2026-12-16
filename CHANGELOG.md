@@ -29,7 +29,14 @@ _Nothing yet._
 - Raw label data is never sent to a regular printer: the dialog blocks it and
   the server refuses `language: "system"` jobs (`printer_is_system`).
 - The print dialog tells you to update an older connector before printing
-  TPCL / TSPL.
+  TPCL / TSPL; the server also refuses TSPL / TPCL jobs for a device whose
+  connector is older than 0.8.0 or unknown (`connector_outdated`).
+- Before printing, the dialog lists anything the label generator had to skip
+  or change (e.g. images in TPCL) and asks to **Print anyway**.
+- A printer on the connector's computer whose name doesn't identify a label
+  printer (e.g. a Zebra on a "Generic / Text Only" driver) is now suggested as
+  a regular printer — pick ZPL for it once in the dialog or on Devices.
+- Print jobs may be up to 1 MB (text-as-graphics TPCL labels are larger).
 
 ## [0.28.1] — 2026-12-16
 
