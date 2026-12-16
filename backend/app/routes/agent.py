@@ -103,6 +103,8 @@ def report_state() -> ResponseReturnValue:
     session = get_session()
     device = current_device()
     device.agent_version = payload.agent_version
-    device.printers = [p.model_dump() for p in payload.printers]
+    if payload.platform is not None:
+        device.agent_platform = payload.platform
+    device.printers = [p.model_dump(exclude_none=True) for p in payload.printers]
     session.commit()
     return jsonify({"ok": True})

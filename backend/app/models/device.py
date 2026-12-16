@@ -33,6 +33,8 @@ class Device(Base):
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
     agent_version: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    # GOOS/GOARCH reported by the connector (e.g. "windows/amd64").
+    agent_platform: Mapped[str | None] = mapped_column(String(50), nullable=True)
     # Printers the agent reported: [{"name": ..., "host": ..., "port": ...}, ...]
     printers: Mapped[list[Any]] = mapped_column(JsonField, nullable=False, default=list)
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

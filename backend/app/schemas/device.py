@@ -20,6 +20,7 @@ class DevicePublic(BaseModel):
     id: int
     name: str
     agent_version: str | None
+    agent_platform: str | None = None
     printers: list[Any]
     last_seen_at: datetime | None
     created_at: datetime
@@ -69,6 +70,8 @@ class AgentPrinter(BaseModel):
     host: str = Field(default="", max_length=255)
     port: int = Field(default=9100, ge=1, le=65535)
     kind: Literal["network", "file", "local"] = "network"
+    # Windows driver name of a local queue (print diagnostics).
+    driver: str | None = Field(default=None, max_length=200)
 
     @model_validator(mode="after")
     def _host_required_unless_local(self) -> AgentPrinter:
@@ -79,6 +82,7 @@ class AgentPrinter(BaseModel):
 
 class AgentStateRequest(BaseModel):
     agent_version: str | None = Field(default=None, max_length=50)
+    platform: str | None = Field(default=None, max_length=50)
     printers: list[AgentPrinter] = Field(default_factory=list, max_length=50)
 
 
